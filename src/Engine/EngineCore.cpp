@@ -239,6 +239,17 @@ void EngineCore::LoadLevel(const uint8_t mapIndex)
         }
     }
 
+    if (m_game.GetId() == GameId::CatacombArmageddonv102)
+    {
+        if (m_level->GetLevelIndex() == 7)
+        {
+            // Give a destructible wall near the exit of the "Colony of the Fire Ant" a recognisable texture.
+            m_level->SetWallTile(2, 10, 41);
+            m_level->SetWallTile(3, 10, 41);
+            m_level->SetWallTile(4, 10, 41);
+        }
+    }
+
     m_game.SpawnActors(m_level, m_difficultyLevel);
     // Update the camera position to the player position in the new level, such that the visibility map gets correctly updated
     m_renderable3DScene.UpdateCamera(
@@ -2117,7 +2128,10 @@ void EngineCore::PerformActionOnActor(Actor* actor)
                                 (std::abs(basex - otherActor->GetX()) < size + otherActor->GetDecorateActor().size) &&
                                 (std::abs(basey - otherActor->GetY()) < size + otherActor->GetDecorateActor().size))
                             {
-                                if (otherActor->GetAction() == ActionStatue || otherActor->GetAction() == ActionHangingSkeleton || otherActor->GetAction() == ActionBurningTree)
+                                if (otherActor->GetAction() == ActionStatue ||
+                                    otherActor->GetAction() == ActionHangingSkeleton ||
+                                    otherActor->GetAction() == ActionBurningTree ||
+                                    otherActor->GetState() == StateIdDecoration)
                                 {
                                     m_game.PlaySoundShootWall();
                                 }

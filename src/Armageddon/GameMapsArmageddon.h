@@ -96,7 +96,7 @@ const std::vector<LevelInfo> gameMapsInfoArmageddon =
     },
     {
         "", // LAIR_OF_SUCUBUS_MAP
-        EgaBrightBlue,
+        EgaBrightCyan,
         EgaRed,
         false,
         false

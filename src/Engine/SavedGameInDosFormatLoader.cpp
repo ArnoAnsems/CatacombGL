@@ -72,7 +72,7 @@ void SavedGameInDosFormatLoader::LoadActors(
     for (uint16_t i = 1; i < m_savedGameInDosFormat.GetNumberOfObjects(); i++)
     {
         const SavedGameInDosFormat::ObjectInDosFormat& dosObject = m_savedGameInDosFormat.GetObject(i);
-        if (dosObject.active <= 3) // Ignore invalid objects
+        if (dosObject.active <= 3 && dosObject.obclass != 0) // Ignore invalid objects
         {
             const uint16_t actorId = m_savedGameConverter.GetActorId(dosObject);
             const auto it = m_decorateActors.find(actorId);
@@ -107,6 +107,14 @@ void SavedGameInDosFormatLoader::LoadActors(
                 if (SpawnsAsStatue(decorateActor) && actor->GetState() == StateIdHidden)
                 {
                     actor->SetHealth(decorateActor.initialHealth);
+
+                    // Catacomb Armageddon stores the delay time of the hanging skeleton in Temp1.
+                    // Unfortunately, CatacombGL accidently expects it to be in Temp2.
+                    // Hence, why the value of Temp1 is also stored in Temp2 here.
+                    if (actor->GetTemp1() > 0 && actor->GetTemp2() == 0)
+                    {
+                        actor->SetTemp2(actor->GetTemp1());
+                    }
                 }
 
                 if (SpawnsAsBunny(decorateActor) && (actor->GetState() == StateIdPeekAlternative || actor->GetState() == StateIdPeek))
