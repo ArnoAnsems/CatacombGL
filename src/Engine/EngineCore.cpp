@@ -2401,9 +2401,9 @@ void EngineCore::TryToShootPlayerWithProjectile(Actor* actor)
             if (iterator != m_game.GetDecorateActors().end())
             {
                 projectile = new Actor(actor->GetX(), actor->GetY(), m_timeStampOfWorldCurrentFrame, iterator->second);
-                if (actor->GetTemp2() > 0 && actor->GetDecorateActor().initialState != StateIdHidden)
+                if (actor->GetTemp2() > 0 && actor->GetDecorateActor().initialHealth == 100)
                 {
-                    projectile->SetTemp2(actor->GetTemp2()); // Shot power
+                    projectile->SetTemp2(actor->GetTemp2()); // Nemesis shot power
                 }
                 projectile->SetAngle((float)angleInt);
                 m_level->AddNonBlockingActor(projectile);
@@ -2744,7 +2744,7 @@ bool EngineCore::Chase(Actor* actor, const bool diagonal, const ChaseTarget targ
                 if (actor->GetDecorateActor().projectileId != 0)
                 {
                     // Projectile attack
-                    if ((rand() % (1000 / truncatedDeltaTimeInMs)) == 0 && m_level->AngleNearPlayer(actor) != -1)
+                    if ((rand() % (500 / truncatedDeltaTimeInMs)) == 0 && m_level->AngleNearPlayer(actor) != -1)
                     {
                         actor->SetState(StateIdAttack, m_timeStampOfWorldCurrentFrame);
                     }

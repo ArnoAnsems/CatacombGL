@@ -48,6 +48,7 @@ private:
     static bool CanDropItem(const DecorateActor& decorateActor);
     static bool SpawnsAsStatue(const DecorateActor& decorateActor);
     static bool SpawnsAsBunny(const DecorateActor& decorateActor);
+    static bool IsPortal(const DecorateActor& decorateActor);
 
     const SavedGameInDosFormat& m_savedGameInDosFormat;
     const ISavedGameConverter& m_savedGameConverter;

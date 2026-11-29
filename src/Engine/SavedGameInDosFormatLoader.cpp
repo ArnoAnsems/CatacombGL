@@ -117,10 +117,26 @@ void SavedGameInDosFormatLoader::LoadActors(
                     }
                 }
 
+                if (IsPortal(decorateActor) && actor->GetState() == StateIdHidden)
+                {
+                    // Catacomb Apocalypse stores the delay time of the portal in Temp1.
+                    // Unfortunately, CatacombGL accidently expects it to be in Temp2.
+                    // Hence, why the value of Temp1 is also stored in Temp2 here.
+                    if (actor->GetTemp1() > 0 && actor->GetTemp2() == 0)
+                    {
+                        actor->SetTemp2(actor->GetTemp1());
+                    }
+                }
+
                 if (SpawnsAsBunny(decorateActor) && (actor->GetState() == StateIdPeekAlternative || actor->GetState() == StateIdPeek))
                 {
                     actor->SetHealth(decorateActor.initialHealth);
                     actor->SetTemp2(actor->GetTemp2() * 20);
+                }
+
+                if (actor->GetAction() == ActionFakeWall)
+                {
+                    actor->SetActive(true);
                 }
 
                 if (decorateActor.initialState == StateIdProjectileFly || m_savedGameConverter.IsInertObject(dosObject.obclass))
@@ -202,4 +218,15 @@ bool SavedGameInDosFormatLoader::SpawnsAsStatue(const DecorateActor& decorateAct
 bool SavedGameInDosFormatLoader::SpawnsAsBunny(const DecorateActor& decorateActor)
 {
     return decorateActor.initialState == StateIdPeekAlternative;
+}
+
+bool SavedGameInDosFormatLoader::IsPortal(const DecorateActor& decorateActor)
+{
+    bool isPortal = false;
+    const auto& pickupState = decorateActor.states.find(StateIdPickup);
+    if (pickupState != decorateActor.states.end())
+    {
+        isPortal = (pickupState->second.animation.front().action == ActionWarpToOtherLevel);
+    }
+    return isPortal;
 }

@@ -32,6 +32,7 @@ Changelog
   * Fix: removed single-frame rendering glitch in the burning tree animation in Catacomb Armageddon.
   * Fix: gave a destructible wall near the exit of the "Colony of the Fire Ant" a recognisable texture.
   * Fix: the sky color in the "Lair of the Succubus" should be bright cyan.
+  * Fix: the green gem should make wizards visible on the radar in Catacomb Apocalypse.
   * Fix: do not show sprites horizontally flipped on the isometric Automap.
 
 * Version 0.5.7 (2025-01-04) New in this release:

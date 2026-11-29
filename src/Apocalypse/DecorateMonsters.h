@@ -221,8 +221,8 @@ const DecorateActor decorateWizard =
     23,  // spawnOnHard
     10,  // initialHealth;
     35 * pixelRadius,    // size;
-    WithAllGems,  // radarVisibility;
-    EgaBrightWhite,   // radarColor;
+    WithGreenGem,  // radarVisibility;
+    EgaBrightGreen,   // radarColor;
     wizardStates,
     StateIdWalk,   // initialState;
     0,  // meleeDamage;
