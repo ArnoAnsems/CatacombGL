@@ -40,6 +40,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <algorithm>
 
 namespace fs = std::filesystem;
 
@@ -1167,14 +1168,6 @@ bool EngineCore::Think()
             }
         }
 
-        if (m_state == InGame || m_state == EnteringLevel)
-        {
-            if (m_level == nullptr)
-            {
-                LoadLevel(m_warpToLevel);
-            }
-        }
-
         if (m_state == Victory)
         {
             switch (m_victoryState)
@@ -1531,6 +1524,14 @@ bool EngineCore::Think()
                     m_game.GetAudioPlayer()->StopMusic();
                 }
             }
+        }
+    }
+
+    if (m_state == InGame || m_state == EnteringLevel)
+    {
+        if (m_level == nullptr)
+        {
+            LoadLevel(m_warpToLevel);
         }
     }
 
@@ -2085,10 +2086,10 @@ void EngineCore::PerformActionOnActor(Actor* actor)
 
             const float size = actor->GetDecorateActor().size;
             const float radius = actor->GetDecorateActor().size + 1.0f;
-            const uint16_t xl = (radius > basex) ? 0u : (uint16_t)(basex - radius);
-            const uint16_t xh = (uint16_t)(basex + radius) > m_level->GetLevelWidth() - 1 ? m_level->GetLevelWidth() - 1 : (uint16_t)(basex + radius);
-            const uint16_t yl = (radius > basey) ? 0u : (uint16_t)(basey - radius);
-            const uint16_t yh = (uint16_t)(basey + radius) > m_level->GetLevelHeight() - 1 ? m_level->GetLevelHeight() - 1 : (uint16_t)(basey + radius);
+            const uint16_t xl = (radius > basex) ? 0u : static_cast<uint16_t>(basex - radius);
+            const uint16_t xh = std::min(static_cast<uint16_t>(std::ceil(basex + radius)), static_cast<uint16_t>(m_level->GetLevelWidth() - 1u));
+            const uint16_t yl = (radius > basey) ? 0u : static_cast<uint16_t>(basey - radius);
+            const uint16_t yh = std::min(static_cast<uint16_t>(std::ceil(basey + radius)), static_cast<uint16_t>(m_level->GetLevelHeight() - 1u));
 
             bool moveOk = true;
             for (uint16_t y=yl;y<=yh;y++)

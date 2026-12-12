@@ -49,6 +49,7 @@ private:
     static bool SpawnsAsStatue(const DecorateActor& decorateActor);
     static bool SpawnsAsBunny(const DecorateActor& decorateActor);
     static bool IsPortal(const DecorateActor& decorateActor);
+    static bool IsTimeLord(const DecorateActor& decorateActor);
 
     const SavedGameInDosFormat& m_savedGameInDosFormat;
     const ISavedGameConverter& m_savedGameConverter;

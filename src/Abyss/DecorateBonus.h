@@ -164,7 +164,7 @@ const DecorateActor decorateBolt =
     5, // spawnOnNormalAndHard;
     5,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     boltStates,
@@ -219,7 +219,7 @@ const DecorateActor decorateNuke =
     6, // spawnOnNormalAndHard;
     6,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     nukeStates,
@@ -272,7 +272,7 @@ const DecorateActor decoratePotion =
     7, // spawnOnNormalAndHard;
     7,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     potionStates,
@@ -325,7 +325,7 @@ const DecorateActor decorateChest =
     21, // spawnOnNormalAndHard;
     21,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     chestStates,
@@ -367,7 +367,7 @@ const DecorateActor decorateWaterChest =
     21, // spawnOnNormalAndHard;
     21,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     waterChestStates,
@@ -421,7 +421,7 @@ const DecorateActor decorateFreezeTime =
     57, // spawnOnNormalAndHard;
     57,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     freezeTimeStates,
@@ -473,7 +473,7 @@ const DecorateActor decorateScroll1 =
     12, // spawnOnNormalAndHard;
     12,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -492,7 +492,7 @@ const DecorateActor decorateScroll2 =
     13, // spawnOnNormalAndHard;
     13,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -511,7 +511,7 @@ const DecorateActor decorateScroll3 =
     14, // spawnOnNormalAndHard;
     14,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -530,7 +530,7 @@ const DecorateActor decorateScroll4 =
     15, // spawnOnNormalAndHard;
     15,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -549,7 +549,7 @@ const DecorateActor decorateScroll5 =
     16, // spawnOnNormalAndHard;
     16,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -568,7 +568,7 @@ const DecorateActor decorateScroll6 =
     17, // spawnOnNormalAndHard;
     17,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -587,7 +587,7 @@ const DecorateActor decorateScroll7 =
     18, // spawnOnNormalAndHard;
     18,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -606,7 +606,7 @@ const DecorateActor decorateScroll8 =
     19, // spawnOnNormalAndHard;
     19,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     scrollStates,
@@ -658,7 +658,7 @@ const DecorateActor decorateKeyRed =
     8, // spawnOnNormalAndHard;
     8,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     keyRedStates,
@@ -698,7 +698,7 @@ const DecorateActor decorateKeyYellow =
     9, // spawnOnNormalAndHard;
     9,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     keyYellowStates,
@@ -738,7 +738,7 @@ const DecorateActor decorateKeyGreen =
     10, // spawnOnNormalAndHard;
     10,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     keyGreenStates,
@@ -778,7 +778,7 @@ const DecorateActor decorateKeyBlue =
     11, // spawnOnNormalAndHard;
     11,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     keyBlueStates,
@@ -818,7 +818,7 @@ const DecorateActor decorateKeyRed2 =
     29, // spawnOnNormalAndHard;
     29,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     keyRed2States,
@@ -871,7 +871,7 @@ const DecorateActor decorateGemRed =
     58, // spawnOnNormalAndHard;
     58,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     gemRedStates,
@@ -912,7 +912,7 @@ const DecorateActor decorateGemYellow =
     59, // spawnOnNormalAndHard;
     59,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     gemYellowStates,
@@ -953,7 +953,7 @@ const DecorateActor decorateGemGreen =
     60, // spawnOnNormalAndHard;
     60,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     gemGreenStates,
@@ -994,7 +994,7 @@ const DecorateActor decorateGemBlue =
     61, // spawnOnNormalAndHard;
     61,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     gemBlueStates,
@@ -1035,7 +1035,7 @@ const DecorateActor decorateGemPurple =
     62, // spawnOnNormalAndHard;
     62,  // spawnOnHard
     1,  // initialHealth;
-    35 * pixelRadius,    // size;
+    0.5f,    // size;
     Never,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     gemPurpleStates,

@@ -302,7 +302,7 @@ const DecorateActor decorateDemon =
     39, // spawnOnNormalAndHard;
     44,  // spawnOnHard;
     50,  // initialHealth;
-    32 * pixelRadius,    // size;
+    0.5f,    // size;
     WithBlueGem,  // radarVisibility;
     EgaBlue,   // radarColor;
     demonStates,
@@ -555,7 +555,7 @@ const DecorateActor decorateMage =
     40, // spawnOnNormalAndHard;
     45,  // spawnOnHard
     5,  // initialHealth;
-    32 * pixelRadius,    // size;
+    0.5f,    // size;
     WithAllGems,  // radarVisibility;
     EgaBrightWhite,   // radarColor;
     mageStates,

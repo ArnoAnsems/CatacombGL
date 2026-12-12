@@ -72,7 +72,7 @@ void SavedGameInDosFormatLoader::LoadActors(
     for (uint16_t i = 1; i < m_savedGameInDosFormat.GetNumberOfObjects(); i++)
     {
         const SavedGameInDosFormat::ObjectInDosFormat& dosObject = m_savedGameInDosFormat.GetObject(i);
-        if (dosObject.active <= 3 && dosObject.obclass != 0) // Ignore invalid objects
+        if (dosObject.active <= 3 && dosObject.obclass != 0 && dosObject.obclass < 40) // Ignore invalid objects
         {
             const uint16_t actorId = m_savedGameConverter.GetActorId(dosObject);
             const auto it = m_decorateActors.find(actorId);
@@ -125,6 +125,15 @@ void SavedGameInDosFormatLoader::LoadActors(
                     if (actor->GetTemp1() > 0 && actor->GetTemp2() == 0)
                     {
                         actor->SetTemp2(actor->GetTemp1());
+                    }
+                }
+
+                if (IsTimeLord(decorateActor))
+                {
+                    if (actor->GetTemp1() == 0)
+                    {
+                        actor->SetState(StateIdHidden, 0u);
+                        actor->SetHealth(decorateActor.initialHealth);
                     }
                 }
 
@@ -229,4 +238,9 @@ bool SavedGameInDosFormatLoader::IsPortal(const DecorateActor& decorateActor)
         isPortal = (pickupState->second.animation.front().action == ActionWarpToOtherLevel);
     }
     return isPortal;
+}
+
+bool SavedGameInDosFormatLoader::IsTimeLord(const DecorateActor& decorateActor)
+{
+    return (decorateActor.initialHealth == 16);
 }

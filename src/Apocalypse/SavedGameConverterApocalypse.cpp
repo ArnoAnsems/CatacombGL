@@ -504,7 +504,7 @@ const uint16_t SavedGameConverterApocalypse::GetActorIdOfSolid(const uint32_t st
 {
     const uint32_t localState32 = state32 - m_farPointerOffset;
     const uint16_t actorId =
-        (localState32 == s_force_field_1 || localState32 == s_force_field_2 || localState32 == s_force_field_3 || localState32 == s_force_field_4) ? actorIdForceField :
+        (localState32 == s_force_field_1 || localState32 == s_force_field_2 || localState32 == s_force_field_3 || localState32 == s_force_field_4 || localState32 == s_force_field_die || localState32 == s_force_field_die1) ? actorIdForceField :
         (localState32 == s_invis_wall_control) ? actorIdFakeWall :
         0;
     return actorId;
