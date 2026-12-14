@@ -19,7 +19,7 @@
 
 static constexpr int32_t nukeDelay = 667; // ms
 static constexpr int32_t maxBolts = 10;
-static constexpr int32_t boltInterval = 100; // ms
+static constexpr int32_t boltInterval = 150; // ms
 
 PlayerActions::PlayerActions() :
     m_handHeight(0),
@@ -32,12 +32,10 @@ PlayerActions::PlayerActions() :
     m_lastBoltTimeStamp(0),
     m_autoFireTimeStamp(0),
     m_boltsLeft(0),
-    m_shotPower(0)
+    m_shotPower(0),
+    m_controlActionActive({}),
+    m_controlActionSeenInactive({})
 {
-    for (uint8_t i = 0; i < MaxControlAction; i++)
-    {
-        m_controlActionActive[i] = false;
-    }
 }
 
 bool PlayerActions::GetActionActive(const ControlAction action) const
@@ -47,7 +45,14 @@ bool PlayerActions::GetActionActive(const ControlAction action) const
 
 void PlayerActions::SetActionActive(const ControlAction action, const bool active)
 {
-    m_controlActionActive[action] = active;
+    if (!active && !m_controlActionSeenInactive[action])
+    {
+        m_controlActionSeenInactive[action] = true;
+    }
+    if (!active || m_controlActionSeenInactive[action])
+    {
+        m_controlActionActive[action] = active;
+    }
 }
 
 void PlayerActions::ResetForNewLevel()
@@ -62,6 +67,8 @@ void PlayerActions::ResetForNewLevel()
     m_autoFireTimeStamp = 0;
     m_boltsLeft = 0;
     m_shotPower = 0;
+    m_controlActionActive.fill(false);
+    m_controlActionSeenInactive.fill(false);
 }
 
 uint16_t PlayerActions::GetHandHeight() const

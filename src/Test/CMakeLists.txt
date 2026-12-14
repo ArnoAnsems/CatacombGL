@@ -41,6 +41,7 @@ add_executable( CatacombGL_Test
     GuiMenu_Test.cpp
     HelpPages_Test.cpp
     LevelLocationNames_Test.cpp
+    PlayerActions_Test.cpp
     PlayerInventory_Test.cpp
     RendererStub.cpp
     RendererStub.h

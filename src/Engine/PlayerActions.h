@@ -21,6 +21,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <array>
 #include "ControlsMap.h"
 
 class ManaBar;
@@ -62,5 +63,6 @@ private:
     int16_t m_boltsLeft;
     uint16_t m_shotPower;
 
-    bool m_controlActionActive[MaxControlAction];
+    std::array<bool, MaxControlAction> m_controlActionActive;
+    std::array<bool, MaxControlAction> m_controlActionSeenInactive;
 };
