@@ -1084,6 +1084,11 @@ const bool SavedGameConverterAbyss::IsActive(const uint16_t dosObjectActive) con
     return dosObjectActive == 2 || dosObjectActive == 3;
 }
 
+const bool SavedGameConverterAbyss::IsActiveValid(const uint16_t dosObjectActive) const
+{
+    return dosObjectActive < 4;
+}
+
 const uint8_t SavedGameConverterAbyss::GetGameIndex() const
 {
     return

@@ -356,7 +356,8 @@ IMenu* GameCatacomb3D::CreateMenu(
     std::vector<std::string>& savedGames,
     SavedGamesInDosFormat& savedGamesInDosFormat)
 {
-    return new Catacomb3DMenu(configurationSettings, *GetAudioPlayer(), playerInput, GetEgaGraph(), savedGames, *m_highScores, savedGamesInDosFormat);
+    const bool allowStickyWalls = (m_gameId == GameId::Catacomb3Dv122);
+    return new Catacomb3DMenu(configurationSettings, *GetAudioPlayer(), playerInput, GetEgaGraph(), savedGames, *m_highScores, savedGamesInDosFormat, allowStickyWalls);
 }
 
 void GameCatacomb3D::DrawHelpPage()

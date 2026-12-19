@@ -2506,8 +2506,8 @@ bool EngineCore::ClipWithTile(const uint16_t tileX, const uint16_t tileY, const 
     {
         moveOk = false;
 
-        // Play sound while sliding along a wall in Catacomb 3D
-        if (m_game.IsCatacomb3D() && m_state == InGame && !m_game.GetAudioPlayer()->IsPlaying())
+        // Play sound when hitting a wall in Catacomb 3D
+        if (IsStickyWallsEnabled() && m_state == InGame && !m_game.GetAudioPlayer()->IsPlaying())
         {
             m_game.GetAudioPlayer()->Play(0);
         }
@@ -2674,7 +2674,7 @@ void EngineCore::Thrust(const uint16_t angle, const float distance)
         moveOk &= ClipYMove(ymove);
     }
 
-    if (!moveOk && m_game.IsCatacomb3D() && m_configurationSettings.GetCVarBool(CVarIdStickyWalls).IsEnabled())
+    if (!moveOk && IsStickyWallsEnabled())
     {
         // Simulate the sticky walls from the Catacomb 3-D by setting the player back to the position before the move
         m_level->GetPlayerActor()->SetX(playerPosXBeforeMove);
@@ -3654,4 +3654,11 @@ bool EngineCore::IsMusicSetToAdlibInConfiguration() const
     const GameId gameId = m_game.GetId();
     const uint8_t applicableMusicModeCVar = m_game.IsCatacomb3D() ? CVarIdMusicMode : CVarIdMusicModeAdventureTrilogy;
     return (m_configurationSettings.GetCVarEnum(applicableMusicModeCVar).GetItemIndex() == CVarItemIdMusicModeAdlib);
+}
+
+bool EngineCore::IsStickyWallsEnabled() const
+{
+    return
+        (m_game.GetId() == GameId::Catacomb3Dv122) &&
+        m_configurationSettings.GetCVarBool(CVarIdStickyWalls).IsEnabled();
 }

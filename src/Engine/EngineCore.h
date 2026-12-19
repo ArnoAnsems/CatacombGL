@@ -149,6 +149,7 @@ private:
     bool AreScrollsPresent() const;
     void StartMusicIfNeeded();
     bool IsMusicSetToAdlibInConfiguration() const;
+    bool IsStickyWallsEnabled() const;
 
     IGame& m_game;
     ConfigurationSettings& m_configurationSettings;

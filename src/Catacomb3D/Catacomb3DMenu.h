@@ -44,7 +44,8 @@ public:
         EgaGraph* const egaGraph,
         std::vector<std::string>& savedGames,
         HighScores& highScores,
-        SavedGamesInDosFormat& savedGamesInDosFormat);
+        SavedGamesInDosFormat& savedGamesInDosFormat,
+        bool allowStickyWalls);
     bool IsActive() const override;
     void SetActive(bool active) override;
     MenuCommand ProcessInput(const PlayerInput& playerInput) override;
@@ -94,4 +95,5 @@ private:
     uint32_t m_timeStamp;
     GuiElementButtonCat3D* m_returnToGameButton;
     SavedGamesInDosFormat& m_savedGamesInDosFormat;
+    const bool m_allowStickyWalls;
 };

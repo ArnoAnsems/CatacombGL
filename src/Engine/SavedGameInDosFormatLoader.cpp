@@ -72,7 +72,7 @@ void SavedGameInDosFormatLoader::LoadActors(
     for (uint16_t i = 1; i < m_savedGameInDosFormat.GetNumberOfObjects(); i++)
     {
         const SavedGameInDosFormat::ObjectInDosFormat& dosObject = m_savedGameInDosFormat.GetObject(i);
-        if (dosObject.active <= 3 && dosObject.obclass != 0 && dosObject.obclass < 40) // Ignore invalid objects
+        if (m_savedGameConverter.IsActiveValid(dosObject.active) && dosObject.obclass != 0 && dosObject.obclass < 40) // Ignore invalid objects
         {
             const uint16_t actorId = m_savedGameConverter.GetActorId(dosObject);
             const auto it = m_decorateActors.find(actorId);

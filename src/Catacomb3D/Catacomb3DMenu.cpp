@@ -78,7 +78,8 @@ Catacomb3DMenu::Catacomb3DMenu(
     EgaGraph* const egaGraph,
     std::vector<std::string>& savedGames,
     HighScores& highScores,
-    SavedGamesInDosFormat& savedGamesInDosFormat) :
+    SavedGamesInDosFormat& savedGamesInDosFormat,
+    bool allowStickyWalls) :
     m_gameControllerDetected(playerInput.IsGameControllerDetected()),
     m_menuActive (false),
     m_saveGameEnabled (false),
@@ -103,7 +104,8 @@ Catacomb3DMenu::Catacomb3DMenu(
     m_flashIcon(false),
     m_timeStamp(0),
     m_returnToGameButton(nullptr),
-    m_savedGamesInDosFormat(savedGamesInDosFormat)
+    m_savedGamesInDosFormat(savedGamesInDosFormat),
+    m_allowStickyWalls(allowStickyWalls)
 {
 
     const std::string firstInstruction = m_gameControllerDetected ? "D-pad move" : "Arrows move";
@@ -246,7 +248,10 @@ Catacomb3DMenu::Catacomb3DMenu(
     elementListGameplay->AddChild(new GuiElementBoolSelectionCat3D(playerInput, configurationSettings.GetCVarBoolMutable(CVarIdAlwaysRun), 84, buttonWidth, buttonHeight, m_renderableText, m_renderableTiles, m_flashIcon));
     elementListGameplay->AddChild(new GuiElementBoolSelectionCat3D(playerInput, configurationSettings.GetCVarBoolMutable(CVarIdAutoFire), 84, buttonWidth, buttonHeight, m_renderableText, m_renderableTiles, m_flashIcon));
     elementListGameplay->AddChild(new GuiElementBoolSelectionCat3D(playerInput, configurationSettings.GetCVarBoolMutable(CVarIdManaBar), 84, buttonWidth, buttonHeight, m_renderableText, m_renderableTiles, m_flashIcon));
-    elementListGameplay->AddChild(new GuiElementBoolSelectionCat3D(playerInput, configurationSettings.GetCVarBoolMutable(CVarIdStickyWalls), 84, buttonWidth, buttonHeight, m_renderableText, m_renderableTiles, m_flashIcon));
+    if (m_allowStickyWalls)
+    {
+        elementListGameplay->AddChild(new GuiElementBoolSelectionCat3D(playerInput, configurationSettings.GetCVarBoolMutable(CVarIdStickyWalls), 84, buttonWidth, buttonHeight, m_renderableText, m_renderableTiles, m_flashIcon));
+    }
     guiPageGameplay->AddChild(elementListGameplay, 76, 62);
 
     // Restore game menu

@@ -552,6 +552,11 @@ const bool SavedGameConverterCatacomb3D::IsActive(const uint16_t dosObjectActive
     return dosObjectActive == 1;
 }
 
+const bool SavedGameConverterCatacomb3D::IsActiveValid(const uint16_t dosObjectActive) const
+{
+    return dosObjectActive < 2;
+}
+
 void SavedGameConverterCatacomb3D::SetFarPointerOffset(const uint32_t /*playerState32*/)
 {
     // No far pointer offset used.
