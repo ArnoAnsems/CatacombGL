@@ -16,7 +16,7 @@
 
 #include "../Engine/SavedGameInDosFormatConfig.h"
 
-static const SavedGameInDosFormatConfig savedGameInDosFormatConfigCatacomb3D =
+static const SavedGameInDosFormatConfig savedGameInDosFormatConfigCatacomb3Dv100 =
 {
     "", // gameName
     "", // saveVersion
@@ -30,5 +30,24 @@ static const SavedGameInDosFormatConfig savedGameInDosFormatConfigCatacomb3D =
         ObjectDistance, ObjectDir, ObjectX, ObjectY, ObjectTileX, ObjectTileY, ObjectViewX, ObjectViewHeight,
         ObjectAngle, ObjectHitpoints, ObjectSpeed, ObjectSize, ObjectXL, ObjectXH, ObjectYL, ObjectYH,
         ObjectTemp1, ObjectTemp2, ObjectNext, ObjectPrev
-    }   // objectItems
+    },   // objectItems
+    static_cast<uint16_t>(0xc181) // objectsMemoryLocation
+};
+
+static const SavedGameInDosFormatConfig savedGameInDosFormatConfigCatacomb3Dv122 =
+{
+    "", // gameName
+    "", // saveVersion
+    {
+        HeaderItemSignature, HeaderItemOldTest, HeaderItemPresent, HeaderItemName,
+        HeaderItemDifficulty, HeaderItemMapOn, HeaderItemBolts, HeaderItemNukes, HeaderItemPotions,
+        HeaderItemKeys, HeaderItemScrolls, HeaderItemScore, HeaderItemBody, HeaderItemShotpower
+    },   // headerItems
+    {
+        ObjectActive, ObjectTiccount, ObjectObclass, ObjectState16, ObjectShootable, ObjectTileObject,
+        ObjectDistance, ObjectDir, ObjectX, ObjectY, ObjectTileX, ObjectTileY, ObjectViewX, ObjectViewHeight,
+        ObjectAngle, ObjectHitpoints, ObjectSpeed, ObjectSize, ObjectXL, ObjectXH, ObjectYL, ObjectYH,
+        ObjectTemp1, ObjectTemp2, ObjectNext, ObjectPrev
+    },   // objectItems
+    static_cast<uint16_t>(0xadb3) // objectsMemoryLocation
 };

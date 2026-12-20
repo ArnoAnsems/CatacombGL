@@ -33,7 +33,7 @@ TEST(SavedGameInDosFormatLoader_Test, LoadPlayerActor)
 {
     FileChunk* fileChunk = new FileChunk(3166);
     std::memcpy(fileChunk->GetChunk(), rawSavedGameDataCatacomb3D, 3166);
-    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_TRUE(savedGame.Load());
 
     SavedGameConverterCatacomb3D converter(GameId::Catacomb3Dv122);

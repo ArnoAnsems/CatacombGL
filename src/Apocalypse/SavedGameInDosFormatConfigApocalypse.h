@@ -31,5 +31,6 @@ static const SavedGameInDosFormatConfig savedGameInDosFormatConfigApocalypse =
         ObjectNext, ObjectPrev, ObjectActive, ObjectObclass, ObjectFlags, ObjectDistance, ObjectDir,
         ObjectAngle, ObjectHitpoints, ObjectSpeed, ObjectXL, ObjectXH, ObjectYL, ObjectYH,
         ObjectTemp1, ObjectTemp2,
-    }   // objectItems
+    },   // objectItems
+    static_cast<uint16_t>(0xc1d5) // objectsMemoryLocation
 };

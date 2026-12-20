@@ -28,7 +28,7 @@ class SavedGamesInDosFormat_Test : public ::testing::Test
 TEST(SavedGamesInDosFormat_Test, LoadSavedGames)
 {
     // Initially no games are saved
-    SavedGamesInDosFormat savedGames(savedGameInDosFormatConfigCatacomb3D);
+    SavedGamesInDosFormat savedGames(savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_EQ(0u, savedGames.GetSavedGameInDosFormat().size());
 
     // Add nullptr. No saved game will be loaded.

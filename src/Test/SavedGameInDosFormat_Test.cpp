@@ -70,7 +70,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadSavedGameCatacomb3D)
     constexpr uint16_t mapHeight = 28u;
     FileChunk* fileChunk = new FileChunk(3166);
     std::memcpy(fileChunk->GetChunk(), rawSavedGameDataCatacomb3D, 3166);
-    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_TRUE(savedGame.Load());
 
     EXPECT_EQ(savedGame.GetSignature(), "C3D");
@@ -108,7 +108,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadSavedGameCatacomb3D)
     EXPECT_EQ(firstObject.yh, 1580540);
     EXPECT_EQ(firstObject.temp1, 0);
     EXPECT_EQ(firstObject.temp2, 0);
-    EXPECT_EQ(firstObject.next, -21001);
+    EXPECT_EQ(firstObject.next, 44535);
     EXPECT_EQ(firstObject.prev, 0);
     const SavedGameInDosFormat::ObjectInDosFormat& secondObject = savedGame.GetObject(1);
     EXPECT_EQ(secondObject.state16, 6574);
@@ -124,8 +124,8 @@ TEST_F(SavedGameInDosFormat_Test, LoadSavedGameCatacomb3D)
     EXPECT_EQ(secondObject.yh, 180224);
     EXPECT_EQ(secondObject.temp1, 0);
     EXPECT_EQ(secondObject.temp2, 0);
-    EXPECT_EQ(secondObject.next, -20933);
-    EXPECT_EQ(secondObject.prev, -21069);
+    EXPECT_EQ(secondObject.next, 44603);
+    EXPECT_EQ(secondObject.prev, 44467);
     const SavedGameInDosFormat::ObjectInDosFormat& lastObject = savedGame.GetObject(23);
     EXPECT_EQ(lastObject.state16, 6264);
     EXPECT_EQ(lastObject.shootable, 0);
@@ -141,7 +141,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadSavedGameCatacomb3D)
     EXPECT_EQ(lastObject.temp1, 0);
     EXPECT_EQ(lastObject.temp2, 0);
     EXPECT_EQ(lastObject.next, 0);
-    EXPECT_EQ(lastObject.prev, -16785);
+    EXPECT_EQ(lastObject.prev, 48751);
 
     CheckObjectIsPlayer(savedGame.GetObject(0));
 
@@ -157,7 +157,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadSavedGameCatacomb3D)
 
 TEST_F(SavedGameInDosFormat_Test, LoadInvalidSavedGameNullptr)
 {
-    SavedGameInDosFormat savedGame(nullptr, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(nullptr, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_FALSE(savedGame.Load());
     EXPECT_EQ(savedGame.GetErrorMessage(), "data is null");
 }
@@ -167,7 +167,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadInvalidSavedGameTooSmallForHeader)
     // Load saved game data that is too small to contain the header.
     FileChunk* fileChunk = new FileChunk(87);
     std::memset(fileChunk->GetChunk(), 0, 87);
-    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_FALSE(savedGame.Load());
     EXPECT_EQ(savedGame.GetErrorMessage(), "too small to contain header");
     delete fileChunk;
@@ -179,7 +179,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadInvalidSavedGameCatacomb3DUnableToDecompre
     std::memcpy(fileChunk->GetChunk(), rawSavedGameDataCatacomb3D, 3166);
     // Set the compressed size of plane 0 too large
     *(uint16_t*)&(fileChunk->GetChunk()[84]) = 4000u;
-    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_FALSE(savedGame.Load());
     EXPECT_EQ(savedGame.GetErrorMessage(), "unable to decompress plane 0");
     delete fileChunk;
@@ -191,7 +191,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadInvalidSavedGameCatacomb3DUnableToDecompre
     std::memcpy(fileChunk->GetChunk(), rawSavedGameDataCatacomb3D, 3166);
     // Set the compressed size of plane 2 too large
     *(uint16_t*)& (fileChunk->GetChunk()[1172]) = 3000u;
-    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_FALSE(savedGame.Load());
     EXPECT_EQ(savedGame.GetErrorMessage(), "unable to decompress plane 2");
     delete fileChunk;
@@ -203,7 +203,7 @@ TEST_F(SavedGameInDosFormat_Test, LoadInvalidSavedGameCatacomb3DNoObjectFound)
     const uint32_t sizeOfRawSavedGameDataWithoutObjects = 3166 - (24 * 68);
     FileChunk* fileChunk = new FileChunk(sizeOfRawSavedGameDataWithoutObjects);
     std::memcpy(fileChunk->GetChunk(), rawSavedGameDataCatacomb3D, sizeOfRawSavedGameDataWithoutObjects);
-    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3D);
+    SavedGameInDosFormat savedGame(fileChunk, savedGameInDosFormatConfigCatacomb3Dv122);
     EXPECT_FALSE(savedGame.Load());
     EXPECT_EQ(savedGame.GetErrorMessage(), "no objects found");
     delete fileChunk;

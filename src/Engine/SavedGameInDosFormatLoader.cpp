@@ -62,6 +62,37 @@ Actor* SavedGameInDosFormatLoader::LoadPlayerActor() const
     return playerActor;
 }
 
+uint16_t SavedGameInDosFormatLoader::GetNextObjectIndex(const uint16_t currentObjectLocation, const uint16_t currentObjectIndex)
+{
+    uint16_t nextObjectIndex = m_savedGameInDosFormat.GetNumberOfObjects();
+
+    const uint16_t expectedNextObjectIndex = m_savedGameInDosFormat.GetObject(currentObjectIndex).next;
+    if (expectedNextObjectIndex != 0)
+    {
+        nextObjectIndex = 0;
+        while (nextObjectIndex < m_savedGameInDosFormat.GetNumberOfObjects())
+        {
+            if (m_savedGameInDosFormat.GetObject(nextObjectIndex).prev == currentObjectLocation)
+            {
+                break;
+            }
+
+            nextObjectIndex++;
+        }
+
+        if (nextObjectIndex == m_savedGameInDosFormat.GetNumberOfObjects())
+        {
+            const std::string warningMessage =
+                "WARNING: next object (" + StringUtility::IntToHexadecimal(expectedNextObjectIndex) +
+                ") expected in linked list, but no object points to previous object (" +
+                StringUtility::IntToHexadecimal(currentObjectLocation) + ")";
+            Logging::Instance().AddLogMessage(warningMessage);
+        }
+    }
+    
+    return nextObjectIndex;
+}
+
 void SavedGameInDosFormatLoader::LoadActors(
     Actor** blockingActors,
     Actor** nonBlockingActors,
@@ -69,10 +100,14 @@ void SavedGameInDosFormatLoader::LoadActors(
     const uint16_t levelHeight)
 {
     uint16_t nonBlockingIndex = 0;
-    for (uint16_t i = 1; i < m_savedGameInDosFormat.GetNumberOfObjects(); i++)
+
+    uint16_t currentObjectLocation = m_savedGameInDosFormat.GetObjectsMemoryLocation();
+    uint16_t currentObjectIndex = 0;
+
+    do
     {
-        const SavedGameInDosFormat::ObjectInDosFormat& dosObject = m_savedGameInDosFormat.GetObject(i);
-        if (m_savedGameConverter.IsActiveValid(dosObject.active) && dosObject.obclass != 0 && dosObject.obclass < 40) // Ignore invalid objects
+        const SavedGameInDosFormat::ObjectInDosFormat& dosObject = m_savedGameInDosFormat.GetObject(currentObjectIndex);
+        if (dosObject.obclass != 1) // Skip player object
         {
             const uint16_t actorId = m_savedGameConverter.GetActorId(dosObject);
             const auto it = m_decorateActors.find(actorId);
@@ -94,7 +129,7 @@ void SavedGameInDosFormatLoader::LoadActors(
                 actor->SetTimeToNextAction(0);
                 actor->SetSolid(IsSolid(actor->GetState()));
                 actor->SetActionPerformed(true);
-                
+
                 if (CanDropItem(decorateActor))
                 {
                     if (m_savedGameConverter.ShouldAlwaysDropItem() || actor->GetTemp1() != 0)
@@ -155,7 +190,18 @@ void SavedGameInDosFormatLoader::LoadActors(
                 }
                 else
                 {
-                    blockingActors[(dosObject.tiley * levelWidth) + dosObject.tilex] = actor;
+                    if (dosObject.tilex < levelWidth && dosObject.tiley < levelHeight)
+                    {
+                        blockingActors[(dosObject.tiley * levelWidth) + dosObject.tilex] = actor;
+                    }
+                    else
+                    {
+                        const std::string warningMessage =
+                            "WARNING: actor (" + std::to_string(decorateActor.id) + ") out of bounds at (" +
+                            std::to_string(dosObject.tilex) + "," + std::to_string(dosObject.tiley) + ")";
+                        Logging::Instance().AddLogMessage(warningMessage);
+                        delete actor;
+                    }
                 }
             }
             else
@@ -167,7 +213,10 @@ void SavedGameInDosFormatLoader::LoadActors(
                 Logging::Instance().AddLogMessage(warningMessage);
             }
         }
-    }
+
+        currentObjectIndex = GetNextObjectIndex(currentObjectLocation, currentObjectIndex);
+        currentObjectLocation = dosObject.next;
+    } while (currentObjectIndex != m_savedGameInDosFormat.GetNumberOfObjects());
 }
 
 uint32_t SavedGameInDosFormatLoader::GetPlayerState32() const

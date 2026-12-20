@@ -50,6 +50,7 @@ private:
     static bool SpawnsAsBunny(const DecorateActor& decorateActor);
     static bool IsPortal(const DecorateActor& decorateActor);
     static bool IsTimeLord(const DecorateActor& decorateActor);
+    uint16_t GetNextObjectIndex(const uint16_t currentObjectLocation, const uint16_t currentObjectIndex);
 
     const SavedGameInDosFormat& m_savedGameInDosFormat;
     const ISavedGameConverter& m_savedGameConverter;

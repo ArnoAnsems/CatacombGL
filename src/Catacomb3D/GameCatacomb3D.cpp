@@ -716,7 +716,7 @@ const CatalogInfo& GameCatacomb3D::GetCatalogInfo() const
 
 const SavedGameInDosFormatConfig& GameCatacomb3D::GetSavedGameInDosFormatConfig() const
 {
-    return savedGameInDosFormatConfigCatacomb3D;
+    return (m_gameId == GameId::Catacomb3Dv100) ? savedGameInDosFormatConfigCatacomb3Dv100 : savedGameInDosFormatConfigCatacomb3Dv122;
 }
 
 ISavedGameConverter& GameCatacomb3D::GetSavedGameConverter()

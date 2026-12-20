@@ -873,3 +873,8 @@ uint32_t SavedGameInDosFormat::GetSizeOfObject() const
     }
     return objectSize;
 }
+
+uint16_t SavedGameInDosFormat::GetObjectsMemoryLocation() const
+{
+    return m_config.objectsMemoryLocation;
+}

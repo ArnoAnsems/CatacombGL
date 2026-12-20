@@ -29,7 +29,8 @@ static const SavedGameInDosFormatConfig savedGameInDosFormatConfigAbyssV112 =
         ObjectDistance, ObjectDir, ObjectX, ObjectY, ObjectTileX, ObjectTileY, ObjectViewX, ObjectViewHeight,
         ObjectAngle, ObjectHitpoints, ObjectSpeed, ObjectSize, ObjectXL, ObjectXH, ObjectYL, ObjectYH,
         ObjectTemp1, ObjectTemp2, ObjectNext, ObjectPrev
-    }   // objectItems
+    },   // objectItems
+    static_cast<uint16_t>(0xc42a) // objectsMemoryLocation
 };
 
 static const SavedGameInDosFormatConfig savedGameInDosFormatConfigAbyssV113 =
@@ -47,7 +48,8 @@ static const SavedGameInDosFormatConfig savedGameInDosFormatConfigAbyssV113 =
         ObjectDistance, ObjectDir, ObjectX, ObjectY, ObjectTileX, ObjectTileY, ObjectViewX, ObjectViewHeight,
         ObjectAngle, ObjectHitpoints, ObjectSpeed, ObjectSize, ObjectXL, ObjectXH, ObjectYL, ObjectYH,
         ObjectTemp1, ObjectTemp2, ObjectNext, ObjectPrev
-    }   // objectItems
+    },   // objectItems
+    static_cast<uint16_t>(0xc303) // objectsMemoryLocation
 };
 
 static const SavedGameInDosFormatConfig savedGameInDosFormatConfigAbyss =
@@ -64,5 +66,6 @@ static const SavedGameInDosFormatConfig savedGameInDosFormatConfigAbyss =
         ObjectDistance, ObjectDir, ObjectX, ObjectY, ObjectTileX, ObjectTileY, ObjectViewX, ObjectViewHeight,
         ObjectAngle, ObjectHitpoints, ObjectSpeed, ObjectSize, ObjectXL, ObjectXH, ObjectYL, ObjectYH,
         ObjectTemp1, ObjectTemp2, ObjectNext, ObjectPrev
-    }   // objectItems
+    },   // objectItems
+    static_cast<uint16_t>(0xc2c1) // objectsMemoryLocation
 };

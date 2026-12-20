@@ -63,10 +63,10 @@ constexpr uint16_t s_gate1[] = { 0x159C, 0x1878 };
 constexpr uint16_t s_gate2[] = { 0x15A6, 0x1882 };
 constexpr uint16_t s_gate3[] = { 0x15B0, 0x188C };
 constexpr uint16_t s_gate4[] = { 0x15BA, 0x1896 };
-constexpr uint16_t s_fgate1[] = { 0x15C4, 0x18A0 };
-constexpr uint16_t s_fgate2[] = { 0x15CE, 0x18AA };
-constexpr uint16_t s_fgate3[] = { 0x15D8, 0x18B4 };
-constexpr uint16_t s_fgate4[] = { 0x15E2, 0x18BE };
+constexpr uint16_t s_fgate1[] = { 0x18A0, 0x18A0 };
+constexpr uint16_t s_fgate2[] = { 0x18AA, 0x18AA };
+constexpr uint16_t s_fgate3[] = { 0x18B4, 0x18B4 };
+constexpr uint16_t s_fgate4[] = { 0x18BE, 0x18BE };
 constexpr uint16_t s_trollpause[] = { 0x15EC, 0x18C8 };
 constexpr uint16_t s_troll1[] = { 0x15F6, 0x18D2 };
 constexpr uint16_t s_troll2[] = { 0x1600, 0x18DC };
@@ -88,8 +88,8 @@ constexpr uint16_t s_orcattack1[] = { 0x1696, 0x1972 };
 constexpr uint16_t s_orcattack2[] = { 0x16A0, 0x197C };
 constexpr uint16_t s_orcattack3[] = { 0x16AA, 0x1986 };
 constexpr uint16_t s_orcouch[] = { 0x16B4, 0x1990 };
-constexpr uint16_t s_orcdie1[] = { 0x16BE, 0x199A };
-constexpr uint16_t s_orcdie2[] = { 0x16C8, 0x19A4 };
+constexpr uint16_t s_orcdie1[] = { 0x199A, 0x199A };
+constexpr uint16_t s_orcdie2[] = { 0x19A4, 0x19A4 };
 constexpr uint16_t s_orcdie3[] = { 0x19AE, 0x19AE };
 constexpr uint16_t s_demonpause[] = { 0x16DC, 0x19B8 };
 constexpr uint16_t s_demon1[] = { 0x16E6, 0x19C2 };
@@ -550,11 +550,6 @@ const uint8_t SavedGameConverterCatacomb3D::GetGameIndex() const
 const bool SavedGameConverterCatacomb3D::IsActive(const uint16_t dosObjectActive) const
 {
     return dosObjectActive == 1;
-}
-
-const bool SavedGameConverterCatacomb3D::IsActiveValid(const uint16_t dosObjectActive) const
-{
-    return dosObjectActive < 2;
 }
 
 void SavedGameConverterCatacomb3D::SetFarPointerOffset(const uint32_t /*playerState32*/)

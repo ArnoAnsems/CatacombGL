@@ -56,8 +56,8 @@ public:
         int32_t yh;
         int16_t temp1;
         int16_t temp2;
-        int16_t next;
-        int16_t prev;
+        uint16_t next;
+        uint16_t prev;
     } ObjectInDosFormat;
 
     explicit SavedGameInDosFormat(const FileChunk* fileChunk, const SavedGameInDosFormatConfig& config);
@@ -91,6 +91,7 @@ public:
     FileChunk* GetPlane2() const;
     uint16_t GetNumberOfObjects() const;
     ObjectInDosFormat& GetObject(const uint16_t objectIndex) const;
+    uint16_t GetObjectsMemoryLocation() const;
 
 private:
     int16_t ReadInt(const uint32_t offset);

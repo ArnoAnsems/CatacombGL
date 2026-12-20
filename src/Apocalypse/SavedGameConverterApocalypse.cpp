@@ -1325,11 +1325,6 @@ const bool SavedGameConverterApocalypse::IsActive(const uint16_t dosObjectActive
     return dosObjectActive == 2 || dosObjectActive == 3;
 }
 
-const bool SavedGameConverterApocalypse::IsActiveValid(const uint16_t dosObjectActive) const
-{
-    return dosObjectActive < 4;
-}
-
 void SavedGameConverterApocalypse::SetFarPointerOffset(const uint32_t playerState32)
 {
     m_farPointerOffset = playerState32 - s_player;

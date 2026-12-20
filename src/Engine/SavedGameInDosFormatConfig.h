@@ -87,4 +87,5 @@ typedef struct
     std::string saveVersion;
     std::vector<HeaderItem> headerItems;
     std::vector<ObjectItem> objectItems;
+    uint16_t objectsMemoryLocation;
 } SavedGameInDosFormatConfig;
