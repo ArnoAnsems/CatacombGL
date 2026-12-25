@@ -86,7 +86,7 @@ uint32_t LevelStatistics::CountMonstersOnLevel(const Level& level)
     {
         for (uint16_t x = 1; x < level.GetLevelWidth() - 1; x++)
         {
-            const Actor* actor = level.GetBlockingActor(x, y);
+            const Actor* actor = level.GetActorsInLevelImmutable().GetBlockingActor(x, y);
             if (actor != nullptr)
             {
                 if (actor->IsMonsterAndAlive())
@@ -138,7 +138,7 @@ uint32_t LevelStatistics::CountItemsOnLevel(const Level& level)
     {
         for (uint16_t x = 1; x < level.GetLevelWidth() - 1; x++)
         {
-            const Actor* actor = level.GetBlockingActor(x, y);
+            const Actor* actor = level.GetActorsInLevelImmutable().GetBlockingActor(x, y);
             if (actor != nullptr)
             {
                 if (actor->IsItem())
@@ -149,9 +149,9 @@ uint32_t LevelStatistics::CountItemsOnLevel(const Level& level)
         }
     }
 
-    for (uint16_t i = 0; i < level.GetMaxNonBlockingActors(); i++)
+    for (uint16_t i = 0; i < level.GetActorsInLevelImmutable().GetMaxNonBlockingActors(); i++)
     {
-        const Actor* actor = level.GetNonBlockingActor(i);
+        const Actor* actor = level.GetActorsInLevelImmutable().GetNonBlockingActor(i);
         if (actor != nullptr)
         {
             if (actor->IsItem())

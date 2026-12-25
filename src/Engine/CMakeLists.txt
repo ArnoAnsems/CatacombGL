@@ -4,6 +4,8 @@ project(CatacombGL_Engine LANGUAGES CXX)
 add_library( CatacombGL_Engine OBJECT
     Actor.cpp
     Actor.h
+    ActorsInLevel.cpp
+    ActorsInLevel.h
     AdlibSound.cpp
     AdlibSound.h
     AudioPlayer.cpp

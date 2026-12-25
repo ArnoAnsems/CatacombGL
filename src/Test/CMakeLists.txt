@@ -20,6 +20,7 @@ if(NOT GTest_FOUND)
 endif()
 
 add_executable( CatacombGL_Test
+    ActorsInLevel_Test.cpp
     CommandLineParser_Test.cpp
     ConsoleVariableBool_Test.cpp
     ConsoleVariableEnum_Test.cpp

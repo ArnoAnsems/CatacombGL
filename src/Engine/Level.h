@@ -25,8 +25,10 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <array>
 #include "PlayerInventory.h"
 #include "Decorate.h"
+#include "ActorsInLevel.h"
 
 class Actor;
 class EgaGraph;
@@ -145,14 +147,8 @@ public:
     bool IsTileClearFromFogOfWar(const uint16_t x, const uint16_t y) const;
     Actor* const GetPlayerActor();
     void SetPlayerActor(Actor* const actor);
-    Actor** GetBlockingActors();
-    Actor** GetNonBlockingActors();
-    void SetBlockingActor(const uint16_t x, const uint16_t y, Actor* actor);
-    Actor* GetBlockingActor(const uint16_t x, const uint16_t y) const;
-    Actor* GetNonBlockingActor(const uint16_t index) const;
-    uint16_t GetMaxNonBlockingActors() const;
-    void AddNonBlockingActor(Actor* projectile);
-    void RemoveActor(Actor* actor);
+    ActorsInLevel& GetActorsInLevel();
+    const ActorsInLevel& GetActorsInLevelImmutable() const;
 
     bool Walk(Actor* const actor);
     void ChaseThink (Actor* const actor, const bool diagonal, const ChaseTarget target);
@@ -239,10 +235,7 @@ private:
     bool* m_visibilityMap;
     bool* m_fogOfWarMap;
     Actor* m_playerActor;
-    Actor** m_blockingActors;
-    Actor** m_nonBlockingActors;
-    static constexpr uint16_t m_maxNonBlockingActors = 100;
-
+    ActorsInLevel m_actorsInLevel;
     bool* m_wallXVisible;
     bool* m_wallYVisible;
     std::map<uint8_t, locationNameBestPos> m_locationNameBestPositions;

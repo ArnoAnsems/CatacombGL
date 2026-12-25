@@ -24,6 +24,7 @@
 #include <stdint.h>
 
 class Actor;
+class ActorsInLevel;
 class PlayerInventory;
 
 typedef struct radarBlipStruct
@@ -43,11 +44,13 @@ public:
     ~Radar() = default;
 
     void ResetRadar(const Actor* player, const PlayerInventory& playerInventory, const uint32_t timeStamp);
-    void AddActors(const Actor** actors, const uint16_t numberOfActors);
+    void AddActors(const ActorsInLevel& actorsInLevel, const uint16_t levelWidth, const uint16_t levelHeight);
     radarBlip GetRadarBlip(const uint16_t index) const;
     uint16_t GetNumberOfBlips() const;
 
 private:
+    void AddActor(const Actor* actor);
+
     radarBlip m_radarBlips[MaxBlips];
     uint16_t m_numberOfBlips;
     float m_playerPosX;

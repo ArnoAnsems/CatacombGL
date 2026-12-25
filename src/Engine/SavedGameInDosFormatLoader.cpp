@@ -17,6 +17,7 @@
 #include "SavedGamesInDosFormat.h"
 #include "ISavedGameConverter.h"
 #include "Actor.h"
+#include "ActorsInLevel.h"
 #include "Logging.h"
 #include "StringUtility.h"
 
@@ -94,13 +95,10 @@ uint16_t SavedGameInDosFormatLoader::GetNextObjectIndex(const uint16_t currentOb
 }
 
 void SavedGameInDosFormatLoader::LoadActors(
-    Actor** blockingActors,
-    Actor** nonBlockingActors,
+    ActorsInLevel& actorsInLevel,
     const uint16_t levelWidth,
     const uint16_t levelHeight)
 {
-    uint16_t nonBlockingIndex = 0;
-
     uint16_t currentObjectLocation = m_savedGameInDosFormat.GetObjectsMemoryLocation();
     uint16_t currentObjectIndex = 0;
 
@@ -116,7 +114,7 @@ void SavedGameInDosFormatLoader::LoadActors(
                 const DecorateActor& decorateActor = it->second;
                 const float x = DosToGLCoordinate(dosObject.x);
                 const float y = DosToGLCoordinate(dosObject.y);
-                Actor* actor = new Actor(x, y, 0, decorateActor);
+                std::unique_ptr<Actor> actor = std::make_unique<Actor>(x, y, 0, decorateActor);
                 actor->SetTile((uint8_t)dosObject.tilex, (uint8_t)dosObject.tiley);
                 actor->SetAngle(DosToGLAngle(dosObject.angle));
                 actor->SetActive(m_savedGameConverter.IsActive(dosObject.active));
@@ -185,14 +183,14 @@ void SavedGameInDosFormatLoader::LoadActors(
 
                 if (decorateActor.initialState == StateIdProjectileFly || m_savedGameConverter.IsInertObject(dosObject.obclass))
                 {
-                    nonBlockingActors[nonBlockingIndex] = actor;
-                    nonBlockingIndex++;
+                    actorsInLevel.InsertNonBlockingActor(std::move(actor));
                 }
                 else
                 {
                     if (dosObject.tilex < levelWidth && dosObject.tiley < levelHeight)
                     {
-                        blockingActors[(dosObject.tiley * levelWidth) + dosObject.tilex] = actor;
+                        actorsInLevel.InsertBlockingActor(dosObject.tilex, dosObject.tiley, std::move(actor));
+
                     }
                     else
                     {
@@ -200,7 +198,7 @@ void SavedGameInDosFormatLoader::LoadActors(
                             "WARNING: actor (" + std::to_string(decorateActor.id) + ") out of bounds at (" +
                             std::to_string(dosObject.tilex) + "," + std::to_string(dosObject.tiley) + ")";
                         Logging::Instance().AddLogMessage(warningMessage);
-                        delete actor;
+                        actor.reset();
                     }
                 }
             }

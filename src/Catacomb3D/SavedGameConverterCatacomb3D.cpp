@@ -76,8 +76,8 @@ constexpr uint16_t s_trollattack1[] = { 0x161E, 0x18FA };
 constexpr uint16_t s_trollattack2[] = { 0x1628, 0x1904 };
 constexpr uint16_t s_trollattack3[] = { 0x1632, 0x190E };
 constexpr uint16_t s_trollouch[] = { 0x163C, 0x1918 };
-constexpr uint16_t s_trolldie1[] = { 0x1646, 0x1922 };
-constexpr uint16_t s_trolldie2[] = { 0x1650, 0x192C };
+constexpr uint16_t s_trolldie1[] = { 0x1922, 0x1922 };
+constexpr uint16_t s_trolldie2[] = { 0x192C, 0x192C };
 constexpr uint16_t s_trolldie3[] = { 0x1936, 0x1936 };
 constexpr uint16_t s_orcpause[] = { 0x1664, 0x1940 };
 constexpr uint16_t s_orc1[] = { 0x166E, 0x194A };
@@ -100,8 +100,8 @@ constexpr uint16_t s_demonattack1[] = { 0x170E, 0x19EA };
 constexpr uint16_t s_demonattack2[] = { 0x1718, 0x19F4 };
 constexpr uint16_t s_demonattack3[] = { 0x1722, 0x19FE };
 constexpr uint16_t s_demonouch[] = { 0x172C, 0x1A08 };
-constexpr uint16_t s_demondie1[] = { 0x1736, 0x1A12 };
-constexpr uint16_t s_demondie2[] = { 0x1740, 0x1A1C };
+constexpr uint16_t s_demondie1[] = { 0x1A12, 0x1A12 };
+constexpr uint16_t s_demondie2[] = { 0x1A1C, 0x1A1C };
 constexpr uint16_t s_demondie3[] = { 0x1A26, 0x1A26 };
 constexpr uint16_t s_mshot1[] = { 0x1754, 0x1A30 };
 constexpr uint16_t s_mshot2[] = { 0x175E, 0x1A3A };
@@ -112,7 +112,7 @@ constexpr uint16_t s_mageattack1[] = { 0x1786, 0x1A62 };
 constexpr uint16_t s_mageattack2[] = { 0x1790, 0x1A6C };
 constexpr uint16_t s_mageattack3[] = { 0x179A, 0x1A76 };
 constexpr uint16_t s_mageouch[] = { 0x17A4, 0x1A80 };
-constexpr uint16_t s_magedie1[] = { 0x17AE, 0x1A8A };
+constexpr uint16_t s_magedie1[] = { 0x1A8A, 0x1A8A };
 constexpr uint16_t s_magedie2[] = { 0x1A94, 0x1A94 };
 constexpr uint16_t s_grelpause[] = { 0x17C2, 0x1A9E };
 constexpr uint16_t s_grel1[] = { 0x17CC, 0x1AA8 };
@@ -121,11 +121,11 @@ constexpr uint16_t s_grelattack1[] = { 0x17E0, 0x1ABC };
 constexpr uint16_t s_grelattack2[] = { 0x17EA, 0x1AC6 };
 constexpr uint16_t s_grelattack3[] = { 0x17F4, 0x1AD0 };
 constexpr uint16_t s_grelouch[] = { 0x17FE, 0x1ADA };
-constexpr uint16_t s_greldie1[] = { 0x1808, 0x1AE4 };
-constexpr uint16_t s_greldie2[] = { 0x1812, 0x1AEE };
-constexpr uint16_t s_greldie3[] = { 0x181C, 0x1AF8 };
-constexpr uint16_t s_greldie4[] = { 0x1826, 0x1B02 };
-constexpr uint16_t s_greldie5[] = { 0x1830, 0x1B0C };
+constexpr uint16_t s_greldie1[] = { 0x1AE4, 0x1AE4 };
+constexpr uint16_t s_greldie2[] = { 0x1AEE, 0x1AEE };
+constexpr uint16_t s_greldie3[] = { 0x1AF8, 0x1AF8 };
+constexpr uint16_t s_greldie4[] = { 0x1B02, 0x1B02 };
+constexpr uint16_t s_greldie5[] = { 0x1B0C, 0x1B0C };
 constexpr uint16_t s_greldie6[] = { 0x1B16, 0x1B16 };
 constexpr uint16_t s_bat1[] = { 0x1844, 0x1B20 };
 constexpr uint16_t s_bat2[] = { 0x184E, 0x1B2A };
@@ -170,21 +170,13 @@ const uint16_t SavedGameConverterCatacomb3D::GetActorIdOfBonus(const uint16_t st
 
 const uint16_t SavedGameConverterCatacomb3D::GetActorIdOfGate(const uint16_t state16, const int16_t temp1) const
 {
-    uint16_t actorId = 0;
-    if (temp1 == 0)
-    {
-        actorId = actorIdWarpToLevel;
-    }
-    else
-    {
-        const uint8_t i = GetGameIndex();
-        actorId =
-            (state16 == s_gate1[i] || state16 == s_fgate1[i]) ? actorIdWarpPortal1 :
-            (state16 == s_gate2[i] || state16 == s_fgate2[i]) ? actorIdWarpPortal2 :
-            (state16 == s_gate3[i] || state16 == s_fgate3[i]) ? actorIdWarpPortal3 :
-            (state16 == s_gate4[i] || state16 == s_fgate4[i]) ? actorIdWarpPortal4 :
-            0;
-    }
+    const uint16_t actorId =
+        (temp1 == 1) ? actorIdWarpPortal1 :
+        (temp1 == 2) ? actorIdWarpPortal2 :
+        (temp1 == 3) ? actorIdWarpPortal3 :
+        (temp1 == 4) ? actorIdWarpPortal4 :
+        actorIdWarpToLevel;
+
     return actorId;
 }
 

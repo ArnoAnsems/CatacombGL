@@ -71,7 +71,7 @@ GameAbyss::~GameAbyss()
 
 void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
 {
-    Actor** actors = level->GetBlockingActors();
+    ActorsInLevel& actorsInLevel = level->GetActorsInLevel();
     Actor* const playerState = new Actor(0, 0, 0, decoratePlayer);
     level->SetPlayerActor(playerState);
 
@@ -94,75 +94,75 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 5:
                 {
-                    Actor* bonusActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusBolt));
-                    actors[(y * level->GetLevelWidth()) + x] = bonusActor;
+                    std::unique_ptr<Actor> bonusActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusBolt));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(bonusActor));
                     break;
                 }
             case 6:
                 {
-                    Actor* bonusActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusNuke));
-                    actors[(y * level->GetLevelWidth()) + x] = bonusActor;
+                std::unique_ptr<Actor> bonusActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusNuke));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(bonusActor));
                     break;
                 }
             case 7:
 
                 {
-                    Actor* bonusActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusPotion));
-                    actors[(y * level->GetLevelWidth()) + x] = bonusActor;
+                std::unique_ptr<Actor> bonusActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusPotion));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(bonusActor));
                     break;
                 }
             case 8:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyRed));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyRed)));
                 break;
             case 9:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyYellow));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyYellow)));
                 break;
             case 10:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyGreen));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyGreen)));
                 break;
             case 11:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyBlue));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyBlue)));
                 break;
             case 12:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll1));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll1)));
                 break;
             case 13:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll2));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll2)));
                 break;
             case 14:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll3));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll3)));
                 break;
             case 15:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll4));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll4)));
                 break;
             case 16:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll5));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll5)));
                 break;
             case 17:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll6));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll6)));
                 break;
             case 18:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll7));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll7)));
                 break;
             case 19:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll8));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusScroll8)));
                 break;
             case 29:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyRed2));;
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusKeyRed2)));
                 break;
             case 21:
                 {
                     const uint16_t actorId = level->IsWaterLevel() ? actorIdBonusWaterChest : actorIdBonusChest;
-                    Actor* bonusActorChest = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorId));
-                    actors[(y * level->GetLevelWidth()) + x] = bonusActorChest;
+                    std::unique_ptr<Actor> bonusActorChest = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorId));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(bonusActorChest));
                     break;
                 }
             case 20:
             case 24:
             case 30:
                 {
-                    Actor* redDemonActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterRedDemon));
-                    actors[(y * level->GetLevelWidth()) + x] = redDemonActor;
+                    std::unique_ptr<Actor> redDemonActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterRedDemon));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(redDemonActor));
                     break;
                 }
             case 43:
@@ -177,8 +177,8 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 25:
                 {
-                    Actor* batActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterBat));
-                    actors[(y * level->GetLevelWidth()) + x] = batActor;
+                    std::unique_ptr<Actor> batActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterBat));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(batActor));
                     break;
                 }
             case 44:
@@ -193,8 +193,8 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 26:
                 {
-                    Actor* demonActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterDemon));
-                    actors[(y * level->GetLevelWidth()) + x] = demonActor;
+                    std::unique_ptr<Actor> demonActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterDemon));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(demonActor));
                     break;
                 }
             case 41:
@@ -209,8 +209,8 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 22:
                 {
-                    Actor* trollActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterTroll));
-                    actors[(y * level->GetLevelWidth()) + x] = trollActor;
+                    std::unique_ptr<Actor> trollActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterTroll));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(trollActor));
                     break;
                 }
             case 42:
@@ -225,8 +225,8 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 23:
                 {
-                    Actor* orcActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterOrc));
-                    actors[(y * level->GetLevelWidth()) + x] = orcActor;
+                    std::unique_ptr<Actor> orcActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterOrc));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(orcActor));
                     break;
                 }
             case 65:
@@ -242,9 +242,9 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
             case 63:
                 {
                     const int16_t wetManDelay = (5*60)+ rand() % (5*60);
-                    Actor* wetManActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterWetMan));
+                    std::unique_ptr<Actor> wetManActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterWetMan));
                     wetManActor->SetTemp2(wetManDelay);
-                    actors[(y * level->GetLevelWidth()) + x] = wetManActor;
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(wetManActor));
                     break;
                 }
             case 68:
@@ -259,8 +259,8 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 66:
                 {
-                    Actor*eyeActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterEye));
-                    actors[(y * level->GetLevelWidth()) + x] = eyeActor;
+                    std::unique_ptr<Actor> eyeActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterEye));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(eyeActor));
                     break;
                 }
             case 45:
@@ -275,55 +275,55 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 27:
                 {
-                    Actor* mageActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterMage));
-                    actors[(y * level->GetLevelWidth()) + x] = mageActor;
+                    std::unique_ptr<Actor> mageActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterMage));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(mageActor));
                     break;
                 }
             case 28:
                 {
-                    Actor* nemesisActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterNemesis));
+                    std::unique_ptr<Actor> nemesisActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterNemesis));
                     nemesisActor->SetTemp1(actorIdBonusKeyRed); // Always drop key;
-                    actors[(y * level->GetLevelWidth()) + x] = nemesisActor;
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(nemesisActor));
                     break;
                 }
             case 31:
                 {
-                    actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal1));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal1)));
                     break;
                 }
             case 32:
                 {
-                    actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal2));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal2)));
                     break;
                 }
             case 33:
                 {
-                    actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal3));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal3)));
                     break;
                 }
             case 34:
                 {
-                    actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal4));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal4)));
                     break;
                 }
             case 35:
                 {
-                    actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal5));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPortal5)));
                     break;
                 }
             case 54:
                 {
-                    actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPit));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdWarpPit)));
                     break;
                 }
             case 46:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdTomb1));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdTomb1)));
                 break;
             case 47:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdTomb2));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdTomb2)));
                 break;
             case 48:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdTomb3));
+                    actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdTomb3)));
                 break;
             case 51:
                 if (difficultyLevel < Hard)
@@ -345,9 +345,9 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                     {
                         spook_delay = (2*60)+ rand() % (5*60);
                     }
-                    Actor* spookActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterSpook));
+                    std::unique_ptr<Actor> spookActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterSpook));
                     spookActor->SetTemp2(spook_delay);
-                    actors[(y * level->GetLevelWidth()) + x] = spookActor;
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(spookActor));
                     break;
                 }
             case 53:
@@ -369,9 +369,9 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                         if (m_zombie_base_delay > 8*60)
                             m_zombie_base_delay = 0;
                     }
-                    Actor* zombieActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterZombie));
+                    std::unique_ptr<Actor> zombieActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterZombie));
                     zombieActor->SetTemp2(zombie_delay);
-                    actors[(y * level->GetLevelWidth()) + x] = zombieActor;
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(zombieActor));
                     break;
                 }
             case 56:
@@ -381,30 +381,30 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                 }
             case 55:
                 {
-                    Actor* skeletonActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterSkeleton));
-                    actors[(y * level->GetLevelWidth()) + x] = skeletonActor;
+                    std::unique_ptr<Actor> skeletonActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterSkeleton));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(skeletonActor));
                     break;
                 }
             case 57:
                 {
-                    Actor* freezeTimeActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusFreezeTime));
-                    actors[(y * level->GetLevelWidth()) + x] = freezeTimeActor;
+                    std::unique_ptr<Actor> freezeTimeActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusFreezeTime));
+                    actorsInLevel.InsertBlockingActor(x, y, std::move(freezeTimeActor));
                     break;
                 }
             case 58:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemRed));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemRed)));
                 break;
             case 59:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemGreen));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemGreen)));
                 break;
             case 60:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemBlue));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemBlue)));
                 break;
             case 61:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemYellow));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemYellow)));
                 break;
             case 62:
-                actors[(y * level->GetLevelWidth()) + x] = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemPurple));
+                actorsInLevel.InsertBlockingActor(x, y, std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdBonusGemPurple)));
                 break;
             case 71:
                 if (difficultyLevel < Hard)
@@ -450,9 +450,9 @@ void GameAbyss::SpawnActors(Level* level, const DifficultyLevel difficultyLevel)
                             if (m_zombie_base_delay > 8 * 60)
                                 m_zombie_base_delay = 0;
                         }
-                        Actor* wallSkeletonActor = new Actor(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterWallSkeleton));
+                        std::unique_ptr<Actor> wallSkeletonActor = std::make_unique<Actor>(x + 0.5f, y + 0.5f, 0, GetDecorateActor(actorIdMonsterWallSkeleton));
                         wallSkeletonActor->SetTemp2(zombie_delay);
-                        actors[(y * level->GetLevelWidth()) + x] = wallSkeletonActor;
+                        actorsInLevel.InsertBlockingActor(x, y, std::move(wallSkeletonActor));
                     }
                     break;
                 }

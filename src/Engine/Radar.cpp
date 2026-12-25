@@ -15,6 +15,7 @@
 
 #include "Radar.h"
 #include "Actor.h"
+#include "ActorsInLevel.h"
 #include "PlayerInventory.h"
 #include "GameMath.h"
 #include <math.h>
@@ -56,67 +57,76 @@ void Radar::ResetRadar(const Actor* player, const PlayerInventory& playerInvento
     m_gemPresent[PurpleGem] = playerInventory.GetGem(PurpleGem);
 }
 
-void Radar::AddActors(const Actor** actors, const uint16_t numberOfActors)
+void Radar::AddActor(const Actor* actor)
 {
-    for (uint16_t i = 0; i < numberOfActors; i++)
+    if (actor == nullptr)
     {
-        if (m_numberOfBlips == MaxBlips)
+        return;
+    }
+
+    if (!actor->IsActive() || actor->IsDead() || actor->GetState() == StateIdHidden)
+    {
+        return;
+    }
+
+    const actorRadarVisibility visibility = actor->GetDecorateActor().radarVisibility;
+    if ((visibility == Never) ||
+        (visibility == WithBlueGem && !m_gemPresent[BlueGem]) ||
+        (visibility == WithRedGem && !m_gemPresent[RedGem]) ||
+        (visibility == WithGreenGem && !m_gemPresent[GreenGem]) ||
+        (visibility == WithPurpleGem && !m_gemPresent[PurpleGem]) ||
+        (visibility == WithYellowGem && !m_gemPresent[YellowGem]) ||
+        (visibility == WithAllGems && (!m_gemPresent[BlueGem] || !m_gemPresent[RedGem] || !m_gemPresent[YellowGem] || !m_gemPresent[GreenGem] || !m_gemPresent[PurpleGem]))
+        )
+    {
+        return;
+    }
+
+    const float playerAngleInRadians = gamemath::DegreesToRadians(m_playerAngle);
+    const float psin = sin(playerAngleInRadians);
+    const float pcos = cos(playerAngleInRadians);
+    constexpr float radarHalfWidth = 25.5f;
+
+    const float xl = m_playerPosX - radarHalfWidth;
+    const float xh = m_playerPosX + radarHalfWidth;
+    const float yl = m_playerPosY - radarHalfWidth;
+    const float yh = m_playerPosY + radarHalfWidth;
+
+    const float oX = actor->GetX();
+    const float oY = actor->GetY();
+
+    if ((oX >= xl) && (oX <= xh) && (oY >= yl) && (oY <= yh))
+    {
+        const float dx = m_playerPosX - oX;
+        const float dY = m_playerPosY - oY;
+        const float oRadius = sqrt((dx * dx) + (dY * dY));
+        constexpr float radarRadius = 17.0f;
+
+        if (oRadius < radarRadius)
         {
-            break;
+            m_radarBlips[m_numberOfBlips].offsetY = -(dY * pcos) + (dx * psin);
+            m_radarBlips[m_numberOfBlips].offsetX = -(dY * psin) - (dx * pcos);
+            m_radarBlips[m_numberOfBlips].color = (actor->GetDecorateActor().radarVisibility == Flickering) ? m_flickeringColor : actor->GetDecorateActor().radarColor;
+            m_numberOfBlips++;
         }
+    }
+}
 
-        const Actor* actor = actors[i];
-        if (actor == nullptr)
+void Radar::AddActors(const ActorsInLevel& actorsInLevel, const uint16_t levelWidth, const uint16_t levelHeight)
+{
+    for (uint16_t y = 0; y < levelHeight && m_numberOfBlips < MaxBlips; y++)
+    {
+        for (uint16_t x = 0; x < levelWidth && m_numberOfBlips < MaxBlips; x++)
         {
-            continue;
+            const Actor* actor = actorsInLevel.GetBlockingActor(x, y);
+            AddActor(actor);
         }
+    }
 
-        if (!actor->IsActive() || actor->IsDead() || actor->GetState() == StateIdHidden)
-        {
-            continue;
-        }
-
-        const actorRadarVisibility visibility = actor->GetDecorateActor().radarVisibility;
-        if ((visibility == Never) ||
-            (visibility == WithBlueGem && !m_gemPresent[BlueGem]) ||
-            (visibility == WithRedGem && !m_gemPresent[RedGem]) ||
-            (visibility == WithGreenGem && !m_gemPresent[GreenGem]) ||
-            (visibility == WithPurpleGem && !m_gemPresent[PurpleGem]) ||
-            (visibility == WithYellowGem && !m_gemPresent[YellowGem]) ||
-            (visibility == WithAllGems && (!m_gemPresent[BlueGem] || !m_gemPresent[RedGem] || !m_gemPresent[YellowGem] || !m_gemPresent[GreenGem] || !m_gemPresent[PurpleGem]))
-            )
-        {
-            continue;
-        }
-
-        const float playerAngleInRadians = gamemath::DegreesToRadians(m_playerAngle);
-        const float psin = sin(playerAngleInRadians);
-        const float pcos = cos(playerAngleInRadians);
-        constexpr float radarHalfWidth = 25.5f;
-
-        const float xl = m_playerPosX - radarHalfWidth;
-        const float xh = m_playerPosX + radarHalfWidth;
-        const float yl = m_playerPosY - radarHalfWidth;
-        const float yh = m_playerPosY + radarHalfWidth;
-
-        const float oX = actor->GetX();
-        const float oY = actor->GetY();
-
-        if ((oX >= xl) && (oX <= xh) && (oY >= yl) && (oY <= yh))
-        {
-            const float dx = m_playerPosX - oX;
-            const float dY = m_playerPosY - oY;
-            const float oRadius = sqrt((dx * dx) + (dY * dY));
-            constexpr float radarRadius = 17.0f;
-
-            if (oRadius < radarRadius)
-            {
-                m_radarBlips[m_numberOfBlips].offsetY =  - (dY * pcos) + (dx * psin);
-                m_radarBlips[m_numberOfBlips].offsetX =  - (dY * psin) - (dx * pcos);
-                m_radarBlips[m_numberOfBlips].color = (actor->GetDecorateActor().radarVisibility == Flickering) ? m_flickeringColor : actor->GetDecorateActor().radarColor;
-                m_numberOfBlips++;
-            }
-        }
+    for (uint16_t i = 0; i < actorsInLevel.GetMaxNonBlockingActors() && m_numberOfBlips < MaxBlips; i++)
+    {
+        const Actor* actor = actorsInLevel.GetNonBlockingActor(i);
+        AddActor(actor);
     }
 }
 

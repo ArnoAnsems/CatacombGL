@@ -1406,10 +1406,10 @@ bool EngineCore::Think()
                         const auto decorateProjectilePair = m_game.GetDecorateActors().find(projectileId);
                         if (decorateProjectilePair != m_game.GetDecorateActors().end())
                         {
-                            Actor* projectile = new Actor(m_level->GetPlayerActor()->GetX(), m_level->GetPlayerActor()->GetY(), m_timeStampOfPlayerCurrentFrame, decorateProjectilePair->second);
+                            std::unique_ptr<Actor> projectile = std::make_unique<Actor>(m_level->GetPlayerActor()->GetX(), m_level->GetPlayerActor()->GetY(), m_timeStampOfPlayerCurrentFrame, decorateProjectilePair->second);
                             projectile->SetAngle(m_level->GetPlayerActor()->GetAngle());
                             projectile->SetActive(true);
-                            m_level->AddNonBlockingActor(projectile);
+                            m_level->GetActorsInLevel().InsertNonBlockingActor(std::move(projectile));
                         }
                     }
                     if (m_playerActions.IsReadyToShootBolt(m_timeStampOfPlayerCurrentFrame))
@@ -1431,10 +1431,10 @@ bool EngineCore::Think()
                         const auto decorateProjectilePair = m_game.GetDecorateActors().find(projectileId);
                         if (decorateProjectilePair != m_game.GetDecorateActors().end())
                         {
-                            Actor* projectile = new Actor(m_level->GetPlayerActor()->GetX(), m_level->GetPlayerActor()->GetY(), m_timeStampOfWorldCurrentFrame, decorateProjectilePair->second);
+                            std::unique_ptr<Actor> projectile = std::make_unique<Actor>(m_level->GetPlayerActor()->GetX(), m_level->GetPlayerActor()->GetY(), m_timeStampOfWorldCurrentFrame, decorateProjectilePair->second);
                             projectile->SetAngle(m_level->GetPlayerActor()->GetAngle());
                             projectile->SetActive(true);
-                            m_level->AddNonBlockingActor(projectile);
+                            m_level->GetActorsInLevel().InsertNonBlockingActor(std::move(projectile));
                         }
                     }
 
@@ -1449,10 +1449,10 @@ bool EngineCore::Think()
                             {
                                 for (uint16_t i = 0; i < 16; i++)
                                 {
-                                    Actor* projectile = new Actor(m_level->GetPlayerActor()->GetX(), m_level->GetPlayerActor()->GetY(), m_timeStampOfWorldCurrentFrame, decorateProjectilePair->second);
+                                    std::unique_ptr<Actor> projectile = std::make_unique<Actor>(m_level->GetPlayerActor()->GetX(), m_level->GetPlayerActor()->GetY(), m_timeStampOfWorldCurrentFrame, decorateProjectilePair->second);
                                     projectile->SetAngle(i * 22.5f);
                                     projectile->SetActive(true);
-                                    m_level->AddNonBlockingActor(projectile);
+                                    m_level->GetActorsInLevel().InsertNonBlockingActor(std::move(projectile));
                                 }
                             }
                         }
@@ -1507,9 +1507,7 @@ bool EngineCore::Think()
             // Update radar
 
             m_radarModel.ResetRadar(m_level->GetPlayerActor(), m_playerInventory, m_timeStampOfPlayerCurrentFrame);
-            const uint16_t mapSize = m_level->GetLevelWidth() * m_level->GetLevelHeight();
-            m_radarModel.AddActors((const Actor**)m_level->GetBlockingActors(), mapSize);
-            m_radarModel.AddActors((const Actor**)m_level->GetNonBlockingActors(), m_level->GetMaxNonBlockingActors());
+            m_radarModel.AddActors(m_level->GetActorsInLevelImmutable(), m_level->GetLevelWidth(), m_level->GetLevelHeight());
 
             if (m_level->GetLevelIndex() != m_warpToLevel && m_state != VerifyGateExit && m_keyToTake == NoKey)
             {
@@ -1553,23 +1551,26 @@ bool EngineCore::Think()
 
 void EngineCore::ThinkActors()
 {
-    const uint16_t mapSize = m_level->GetLevelWidth() * m_level->GetLevelHeight();
-    for ( uint16_t i = 0; i < mapSize; i++)
+    ActorsInLevel& actorsInLevel = m_level->GetActorsInLevel();
+    for ( uint16_t y = 0; y < m_level->GetLevelHeight(); y++)
     {
-        if (m_level->GetBlockingActors()[i] != nullptr)
+        for (uint16_t x = 0; x < m_level->GetLevelWidth(); x++)
         {
-            if (!m_level->GetBlockingActors()[i]->IsActive() && m_level->IsTileVisibleForPlayer(i % m_level->GetLevelWidth(), i / m_level->GetLevelWidth()))
+            if (actorsInLevel.GetBlockingActor(x,y) != nullptr)
             {
-                m_level->GetBlockingActors()[i]->SetActive(true);
-            }
-            if (m_level->GetBlockingActors()[i]->IsActive())
-            {
-                PerformActionOnActor(m_level->GetBlockingActors()[i]);
-
-                // Another check on nullptr is necessary, as the actor could have been deleted by performing ActionRemove.
-                if (m_level->GetBlockingActors()[i] != nullptr)
+                if (!actorsInLevel.GetBlockingActor(x, y)->IsActive() && m_level->IsTileVisibleForPlayer(x, y))
                 {
-                    m_level->GetBlockingActors()[i]->Think(m_timeStampOfWorldCurrentFrame);
+                    actorsInLevel.GetBlockingActor(x, y)->SetActive(true);
+                }
+                if (actorsInLevel.GetBlockingActor(x, y)->IsActive())
+                {
+                    PerformActionOnActor(actorsInLevel.GetBlockingActor(x, y));
+
+                    // Another check on nullptr is necessary, as the actor could have been deleted by performing ActionRemove.
+                    if (actorsInLevel.GetBlockingActor(x, y) != nullptr)
+                    {
+                        actorsInLevel.GetBlockingActor(x, y)->Think(m_timeStampOfWorldCurrentFrame);
+                    }
                 }
             }
         }
@@ -1759,9 +1760,9 @@ void EngineCore::PerformActionOnActor(Actor* actor)
             const auto decorateItemPair = m_game.GetDecorateActors().find(itemId);
             if (decorateItemPair != m_game.GetDecorateActors().end())
             {
-                Actor* actorItem = new Actor(actor->GetX(), actor->GetY(), m_timeStampOfWorldCurrentFrame, decorateItemPair->second);
+                std::unique_ptr<Actor> actorItem = std::make_unique<Actor>(actor->GetX(), actor->GetY(), m_timeStampOfWorldCurrentFrame, decorateItemPair->second);
                 actorItem->SetActive(true);
-                m_level->AddNonBlockingActor(actorItem);
+                m_level->GetActorsInLevel().InsertNonBlockingActor(std::move(actorItem));
             }
         }
 
@@ -1817,21 +1818,19 @@ void EngineCore::PerformActionOnActor(Actor* actor)
 
             if (spawnSkeleton)
             {
-                m_level->AddNonBlockingActor(actor);
                 actor->SetActionPerformed(true);
                 const uint16_t skeletonId = actor->GetDecorateActor().actionParameter;
+                const float x = actor->GetX();
+                const float y = actor->GetY();
+                const uint16_t tileX = actor->GetTileX();
+                const uint16_t tileY = actor->GetTileY();
+                m_level->GetActorsInLevel().RemoveActor(actor);
                 const auto decorateSkeletonPair = m_game.GetDecorateActors().find(skeletonId);
                 if (decorateSkeletonPair != m_game.GetDecorateActors().end())
                 {
-                    Actor* skeletonActor = new Actor(actor->GetX(), actor->GetY(), m_timeStampOfWorldCurrentFrame, decorateSkeletonPair->second);
-                    skeletonActor->SetTile(actor->GetTileX(), actor->GetTileY());
-                    for (uint16_t i = 0; i < m_level->GetLevelWidth() * m_level->GetLevelHeight(); i++)
-                    {
-                        if (m_level->GetBlockingActors()[i] == actor)
-                        {
-                            m_level->GetBlockingActors()[i] = skeletonActor;
-                        }
-                    }
+                    std::unique_ptr<Actor> skeletonActor = std::make_unique<Actor>(x, y, m_timeStampOfWorldCurrentFrame, decorateSkeletonPair->second);
+                    skeletonActor->SetTile(tileX, tileY);
+                    m_level->GetActorsInLevel().InsertBlockingActor(tileX, tileY, std::move(skeletonActor));
                 }
             }
         }
@@ -1839,7 +1838,7 @@ void EngineCore::PerformActionOnActor(Actor* actor)
     }
     case ActionRemove:
     {
-        m_level->RemoveActor(actor);
+        m_level->GetActorsInLevel().RemoveActor(actor);
         m_levelStatistics.UpdateItems(*m_level);
         break;
     }
@@ -2119,7 +2118,7 @@ void EngineCore::PerformActionOnActor(Actor* actor)
                         }
                     }
 
-                    Actor* otherActor = m_level->GetBlockingActor(x, y);
+                    Actor* otherActor = m_level->GetActorsInLevel().GetBlockingActor(x, y);
                     if (otherActor != nullptr)
                     {
                         if (action == ActionPlayerProjectile)
@@ -2160,8 +2159,7 @@ void EngineCore::PerformActionOnActor(Actor* actor)
                                         const actorAction deadAction = (deadStatePair != otherActor->GetDecorateActor().states.end()) ? deadStatePair->second.animation.at(0).action : ActionNone;
                                         if (deadAction != ActionBurningTree)
                                         {
-                                            m_level->AddNonBlockingActor(otherActor);
-                                            m_level->SetBlockingActor(x, y, nullptr);
+                                            m_level->GetActorsInLevel().MoveBlockingActorToNonBlocking(x, y);
                                         }
                                         m_levelStatistics.UpdateMonstersKilled(*m_level);
                                     }
@@ -2395,19 +2393,18 @@ void EngineCore::TryToShootPlayerWithProjectile(Actor* actor)
     const int16_t angleInt = m_level->AngleNearPlayer(actor);
     if (angleInt != -1)
     {
-        Actor* projectile = nullptr;
         if (actor->GetDecorateActor().projectileId != 0)
         {
             const auto iterator = m_game.GetDecorateActors().find(actor->GetDecorateActor().projectileId);
             if (iterator != m_game.GetDecorateActors().end())
             {
-                projectile = new Actor(actor->GetX(), actor->GetY(), m_timeStampOfWorldCurrentFrame, iterator->second);
+                std::unique_ptr<Actor> projectile = std::make_unique<Actor>(actor->GetX(), actor->GetY(), m_timeStampOfWorldCurrentFrame, iterator->second);
                 if (actor->GetTemp2() > 0 && actor->GetDecorateActor().initialHealth == 100)
                 {
                     projectile->SetTemp2(actor->GetTemp2()); // Nemesis shot power
                 }
                 projectile->SetAngle((float)angleInt);
-                m_level->AddNonBlockingActor(projectile);
+                m_level->GetActorsInLevel().InsertNonBlockingActor(std::move(projectile));
             }
         }
     }
@@ -2415,16 +2412,16 @@ void EngineCore::TryToShootPlayerWithProjectile(Actor* actor)
 
 void EngineCore::ThinkNonBlockingActors()
 {
-    for (uint16_t i = 0; i < m_level->GetMaxNonBlockingActors(); i++)
+    for (uint16_t i = 0; i < m_level->GetActorsInLevel().GetMaxNonBlockingActors(); i++)
     {
-        if (m_level->GetNonBlockingActors()[i] != nullptr)
+        if (m_level->GetActorsInLevel().GetNonBlockingActor(i) != nullptr)
         {
-            PerformActionOnActor(m_level->GetNonBlockingActors()[i]);
+            PerformActionOnActor(m_level->GetActorsInLevel().GetNonBlockingActor(i));
 
             // Another check on nullptr is necessary, as the actor could have been deleted by performing ActionRemove.
-            if (m_level->GetNonBlockingActors()[i] != nullptr)
+            if (m_level->GetActorsInLevel().GetNonBlockingActor(i) != nullptr)
             {
-                m_level->GetNonBlockingActors()[i]->Think(m_timeStampOfWorldCurrentFrame);
+                m_level->GetActorsInLevel().GetNonBlockingActor(i)->Think(m_timeStampOfWorldCurrentFrame);
             }
         }
     }
@@ -2618,7 +2615,7 @@ bool EngineCore::ClipWithTile(const uint16_t tileX, const uint16_t tileY, const 
         m_state = Victory;
     }
 
-    Actor* actor = m_level->GetBlockingActor(tileX, tileY);
+    Actor* actor = m_level->GetActorsInLevel().GetBlockingActor(tileX, tileY);
     if (actor != nullptr)
     {
         if (actor->WouldCollideWithActor(playerX, playerY, m_level->GetPlayerActor()->GetDecorateActor().size))
@@ -2765,7 +2762,8 @@ bool EngineCore::Chase(Actor* actor, const bool diagonal, const ChaseTarget targ
             break;
         }
         
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = nullptr;	// pick up marker from goal
+        const uint16_t oldTileX = actor->GetTileX();
+        const uint16_t oldTileY = actor->GetTileY();
         if (actor->GetDirection() == nodir)
             actor->SetDirection(north);
 
@@ -2776,7 +2774,7 @@ bool EngineCore::Chase(Actor* actor, const bool diagonal, const ChaseTarget targ
 
         m_level->ChaseThink (actor,diagonal, target);
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = actor;	// set down a new goal marker
+        m_level->GetActorsInLevel().MoveBlockingActor(oldTileX, oldTileY, actor->GetTileX(), actor->GetTileY());
         if (actor->TargetReached())
             break;			// no possible move
 
@@ -2807,7 +2805,8 @@ void EngineCore::RunAway(Actor* actor)
             break;
         }
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = nullptr;	// pick up marker from goal
+        const uint16_t oldTileX = actor->GetTileX();
+        const uint16_t oldTileY = actor->GetTileY();
         if (actor->GetDirection() == nodir)
         {
             actor->SetDirection(north);
@@ -2820,7 +2819,7 @@ void EngineCore::RunAway(Actor* actor)
 
         m_level->RunAwayThink(actor);
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = actor;	// set down a new goal marker
+        m_level->GetActorsInLevel().MoveBlockingActor(oldTileX, oldTileY, actor->GetTileX(), actor->GetTileY());
         if (actor->TargetReached())
         {
             break;			// no possible move
@@ -2851,7 +2850,8 @@ void EngineCore::Bounce(Actor* actor)
             break;
         }
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = nullptr;	// pick up marker from goal
+        const uint16_t oldTileX = actor->GetTileX();
+        const uint16_t oldTileY = actor->GetTileY();
 
         // Instantly set the actor on its target
         move -= actor->GetDistanceToTarget();
@@ -2872,7 +2872,7 @@ void EngineCore::Bounce(Actor* actor)
             actor->SetTemp2(0);
         }
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = actor;	// set down a new goal marker
+        m_level->GetActorsInLevel().MoveBlockingActor(oldTileX, oldTileY, actor->GetTileX(), actor->GetTileY());
         if (actor->TargetReached())
         {
             break;			// no possible move
@@ -2902,7 +2902,8 @@ void EngineCore::ChaseLikeRunningEye(Actor* actor)
             break;
         }
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = nullptr;	// pick up marker from goal
+        const uint16_t oldTileX = actor->GetTileX();
+        const uint16_t oldTileY = actor->GetTileY();
         if (actor->GetDirection() == nodir)
             actor->SetDirection(north);
 
@@ -2927,7 +2928,7 @@ void EngineCore::ChaseLikeRunningEye(Actor* actor)
 
         m_level->Walk(actor);
 
-        m_level->GetBlockingActors()[(actor->GetTileY() * m_level->GetLevelWidth()) + actor->GetTileX()] = actor;	// set down a new goal marker
+        m_level->GetActorsInLevel().MoveBlockingActor(oldTileX, oldTileY, actor->GetTileX(), actor->GetTileY());
         if (actor->TargetReached())
         {
             break;			// no possible move
@@ -3070,7 +3071,7 @@ void EngineCore::WarpInsideLevel(const Actor* sourceWarp)
     {
         for (uint16_t x = 0; x < m_level->GetLevelWidth(); x++)
         {
-            const Actor* actor = m_level->GetBlockingActor(x, y);
+            const Actor* actor = m_level->GetActorsInLevel().GetBlockingActor(x, y);
             if (actor != nullptr &&
                 actor != sourceWarp &&
                 actor->GetDecorateActor().spawnOnAllDifficulties == sourceWarp->GetDecorateActor().spawnOnAllDifficulties)

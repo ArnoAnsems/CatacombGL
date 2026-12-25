@@ -50,8 +50,7 @@ Level::Level(
     m_visibilityMap(nullptr),
     m_fogOfWarMap(nullptr),
     m_playerActor(nullptr),
-    m_blockingActors(nullptr),
-    m_nonBlockingActors(nullptr),
+    m_actorsInLevel(mapWidth, mapHeight),
     m_wallXVisible(nullptr),
     m_wallYVisible(nullptr)
 {
@@ -66,18 +65,6 @@ Level::Level(
 
     m_visibilityMap = new bool[mapSize];
     m_fogOfWarMap = new bool[mapSize];
-
-    m_blockingActors = new Actor*[mapSize];
-    for ( uint16_t i = 0; i < mapSize; i++)
-    {
-        m_blockingActors[i] = nullptr;
-    }
-
-    m_nonBlockingActors = new Actor*[m_maxNonBlockingActors];
-    for ( uint16_t i = 0; i < m_maxNonBlockingActors; i++)
-    {
-        m_nonBlockingActors[i] = nullptr;
-    }
 
     m_wallXVisible = new bool[m_levelWidth * m_levelHeight];
     m_wallYVisible = new bool[m_levelWidth * m_levelHeight];
@@ -112,8 +99,8 @@ bool Level::LoadActorsFromFile(std::ifstream& file, const std::map<uint16_t, con
     }
     for (uint16_t i = 0; i < numberOfBlockingActors; i++)
     {
-        Actor* blockingActor = new Actor(file, decorateActors);
-        SetBlockingActor(blockingActor->GetTileX(), blockingActor->GetTileY(), blockingActor);
+        std::unique_ptr<Actor> blockingActor = std::make_unique<Actor>(file, decorateActors);
+        m_actorsInLevel.InsertBlockingActor(blockingActor->GetTileX(), blockingActor->GetTileY(), std::move(blockingActor));
     }
 
     uint16_t numberOfNonBlockingActors = 0;
@@ -122,14 +109,14 @@ bool Level::LoadActorsFromFile(std::ifstream& file, const std::map<uint16_t, con
     {
         Logging::Instance().FatalError("Failed to read number of non-blocking actors from saved game");
     }
-    if (numberOfNonBlockingActors > m_maxNonBlockingActors)
+    if (numberOfNonBlockingActors > m_actorsInLevel.GetMaxNonBlockingActors())
     {
-        Logging::Instance().FatalError("Saved game contains " + std::to_string(numberOfNonBlockingActors) + " non-blocking actors, while " + std::to_string(m_maxNonBlockingActors) + " is the maximum");
+        Logging::Instance().FatalError("Saved game contains " + std::to_string(numberOfNonBlockingActors) + " non-blocking actors, while " + std::to_string(m_actorsInLevel.GetMaxNonBlockingActors()) + " is the maximum");
     }
     for (uint16_t i = 0; i < numberOfNonBlockingActors; i++)
     {
-        Actor* nonBlockingActor = new Actor(file, decorateActors);
-        AddNonBlockingActor(nonBlockingActor);
+        std::unique_ptr<Actor> nonBlockingActor = std::make_unique<Actor>(file, decorateActors);
+        m_actorsInLevel.InsertNonBlockingActor(std::move(nonBlockingActor));
     }
 
     return true;
@@ -143,7 +130,7 @@ bool Level::LoadActorsFromDosSavedGame(
     SavedGameInDosFormatLoader loader(savedGameInDosFormat, savedGameConverter, decorateActors);
     m_playerActor = loader.LoadPlayerActor();
     savedGameConverter.SetFarPointerOffset(loader.GetPlayerState32());
-    loader.LoadActors(m_blockingActors, m_nonBlockingActors, m_levelWidth, m_levelHeight);
+    loader.LoadActors(m_actorsInLevel, m_levelWidth, m_levelHeight);
     return true;
 }
 
@@ -174,29 +161,6 @@ Level::~Level()
     delete[] m_wallYVisible;
 
     delete m_playerActor;
-
-    if (m_blockingActors != nullptr)
-    {
-        for ( uint16_t i = 0; i < m_levelWidth * m_levelHeight; i++)
-        {
-            delete m_blockingActors[i];
-            m_blockingActors[i] = nullptr;
-        }
-
-        delete[] m_blockingActors;
-        m_blockingActors = nullptr;
-    }
-
-    if (m_nonBlockingActors != nullptr)
-    {
-        for ( uint16_t i = 0; i < m_maxNonBlockingActors; i++)
-        {
-            delete m_nonBlockingActors[i];
-            m_nonBlockingActors[i] = nullptr;
-        }
-        delete[] m_nonBlockingActors;
-        m_nonBlockingActors = nullptr;
-    }
 }
 
 void Level::StoreToFile(std::ofstream& file) const
@@ -208,36 +172,25 @@ void Level::StoreToFile(std::ofstream& file) const
     file.write((const char*)m_plane2, m_levelWidth * m_levelHeight * sizeof(m_plane2[0]));
     file.write((const char*)&m_lightningStartTimestamp, sizeof(m_lightningStartTimestamp));
     m_playerActor->StoreToFile(file);
-    uint16_t numberOfBlockingActors = 0;
-    for (uint16_t i = 0; i < m_levelWidth * m_levelHeight; i++)
-    {
-        if (m_blockingActors[i] != nullptr)
-        {
-            numberOfBlockingActors++;
-        }
-    }
+    const uint16_t numberOfBlockingActors = m_actorsInLevel.GetNumberOfBlockingActors();
     file.write((const char*)&numberOfBlockingActors, sizeof(numberOfBlockingActors));
-    for (uint16_t i = 0; i < m_levelWidth * m_levelHeight; i++)
+    for (uint16_t y = 0; y < m_levelHeight; y++)
     {
-        if (m_blockingActors[i] != nullptr)
+        for (uint16_t x = 0; x < m_levelWidth; x++)
         {
-            m_blockingActors[i]->StoreToFile(file);
+            if (m_actorsInLevel.GetBlockingActor(x, y) != nullptr)
+            {
+                m_actorsInLevel.GetBlockingActor(x, y)->StoreToFile(file);
+            }
         }
     }
-    uint16_t numberOfNonBlockingActors = 0;
-    for (uint16_t i = 0; i < m_maxNonBlockingActors; i++)
-    {
-        if (m_nonBlockingActors[i] != nullptr)
-        {
-            numberOfNonBlockingActors++;
-        }
-    }
+    const uint16_t numberOfNonBlockingActors = m_actorsInLevel.GetNumberOfNonBlockingActors();
     file.write((const char*)&numberOfNonBlockingActors, sizeof(numberOfNonBlockingActors));
-    for (uint16_t i = 0; i < m_maxNonBlockingActors; i++)
+    for (uint16_t i = 0; i < m_actorsInLevel.GetMaxNonBlockingActors(); i++)
     {
-        if (m_nonBlockingActors[i] != nullptr)
+        if (m_actorsInLevel.GetNonBlockingActor(i) != nullptr)
         {
-            m_nonBlockingActors[i]->StoreToFile(file);
+            m_actorsInLevel.GetNonBlockingActor(i)->StoreToFile(file);
         }
     }
     file.write((const char*)m_fogOfWarMap, m_levelWidth * m_levelHeight * sizeof(m_fogOfWarMap[0]));
@@ -355,7 +308,7 @@ bool Level::IsBlockedDoor(const uint16_t x, const uint16_t y) const
 
 bool Level::IsFakeWall(const uint16_t x, const uint16_t y) const
 {
-    const Actor* actor = GetBlockingActor(x, y);
+    const Actor* actor = m_actorsInLevel.GetBlockingActor(x, y);
     return (actor == nullptr) ? false : (actor->GetAction() == ActionFakeWall);
 }
 
@@ -948,70 +901,6 @@ void Level::SetPlayerActor(Actor* const actor)
     m_playerActor = actor;
 }
 
-Actor** Level::GetBlockingActors()
-{
-    return m_blockingActors;
-}
-
-Actor** Level::GetNonBlockingActors()
-{
-    return m_nonBlockingActors;
-}
-
-uint16_t Level::GetMaxNonBlockingActors() const
-{
-    return m_maxNonBlockingActors;
-}
-
-void Level::SetBlockingActor(const uint16_t x, const uint16_t y, Actor* actor)
-{
-    if (x >= m_levelWidth || y >= m_levelHeight)
-    {
-        Logging::Instance().FatalError("SetBlockingActor(" + std::to_string(x) + "," + std::to_string(y) + ") is outside of bounds (" + std::to_string(m_levelWidth) + "," + std::to_string(m_levelHeight) + ")");
-    }
-
-    m_blockingActors[(y * m_levelWidth) + x] = actor;
-}
-
-Actor* Level::GetBlockingActor(const uint16_t x, const uint16_t y) const
-{
-    if (x >= m_levelWidth || y >= m_levelHeight)
-    {
-        Logging::Instance().FatalError("GetBlockingActor(" + std::to_string(x) + "," + std::to_string(y) + ") is outside of bounds (" + std::to_string(m_levelWidth) + "," + std::to_string(m_levelHeight) + ")");
-    }
-
-    return m_blockingActors[(y * m_levelWidth) + x];
-}
-
-Actor* Level::GetNonBlockingActor(const uint16_t index) const
-{
-    return m_nonBlockingActors[index];
-}
-
-void Level::AddNonBlockingActor(Actor* projectile)
-{
-    uint16_t i = 0;
-
-    // To ensure that there is always a free index available when Nemesis needs to drop a key,
-    // the last five indices can only be occupied by bonus items.
-    // To ensure that the corpses of fallen monsters can spawn after crystal hour glass usages, the
-    // ten indices before that cannot be occupied by projectiles.
-    constexpr uint16_t maxNonBonusItems = m_maxNonBlockingActors - 5;
-    constexpr uint16_t maxProjectiles = maxNonBonusItems - 10;
-    const bool isBonusItem = (projectile->GetDecorateActor().initialState == StateIdWaitForPickup);
-    const bool isProjectile = (projectile->GetDecorateActor().initialState == StateIdProjectileFly);
-    const uint8_t maxActorIndex = isBonusItem ? m_maxNonBlockingActors : isProjectile ? maxProjectiles : maxNonBonusItems;
-    
-    while (m_nonBlockingActors[i] != nullptr && i < maxActorIndex)
-    {
-        i++;
-    }
-    if (i < maxActorIndex)
-    {
-        m_nonBlockingActors[i] = projectile;
-    }
-}
-
 bool Level::Walk(Actor* const actor)
 {
     const uint8_t tileX = actor->GetTileX();
@@ -1019,7 +908,7 @@ bool Level::Walk(Actor* const actor)
     switch (actor->GetDirection())
     {
     case north:
-        if ((GetBlockingActor(tileX, tileY - 1) != nullptr) || IsSolidWall(tileX, tileY - 1))
+        if ((m_actorsInLevel.GetBlockingActor(tileX, tileY - 1) != nullptr) || IsSolidWall(tileX, tileY - 1))
         {
             return false;
         }
@@ -1027,7 +916,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case northeast:
-        if ((GetBlockingActor(tileX + 1, tileY - 1) != nullptr) || IsSolidWall(tileX + 1, tileY - 1))
+        if ((m_actorsInLevel.GetBlockingActor(tileX + 1, tileY - 1) != nullptr) || IsSolidWall(tileX + 1, tileY - 1))
         {
             return false;
         }
@@ -1035,7 +924,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case east:
-        if ((GetBlockingActor(tileX + 1, tileY) != nullptr) || IsSolidWall(tileX + 1, tileY))
+        if ((m_actorsInLevel.GetBlockingActor(tileX + 1, tileY) != nullptr) || IsSolidWall(tileX + 1, tileY))
         {
             return false;
         }
@@ -1043,7 +932,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case southeast:
-        if ((GetBlockingActor(tileX + 1, tileY + 1) != nullptr) || IsSolidWall(tileX + 1, tileY + 1))
+        if ((m_actorsInLevel.GetBlockingActor(tileX + 1, tileY + 1) != nullptr) || IsSolidWall(tileX + 1, tileY + 1))
         {
             return false;
         }
@@ -1051,7 +940,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case south:
-        if ((GetBlockingActor(tileX, tileY + 1) != nullptr) || IsSolidWall(tileX, tileY + 1))
+        if ((m_actorsInLevel.GetBlockingActor(tileX, tileY + 1) != nullptr) || IsSolidWall(tileX, tileY + 1))
         {
             return false;
         }
@@ -1059,7 +948,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case southwest:
-        if ((GetBlockingActor(tileX - 1, tileY + 1) != nullptr) || IsSolidWall(tileX - 1, tileY + 1))
+        if ((m_actorsInLevel.GetBlockingActor(tileX - 1, tileY + 1) != nullptr) || IsSolidWall(tileX - 1, tileY + 1))
         {
             return false;
         }
@@ -1067,7 +956,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case west:
-        if ((GetBlockingActor(tileX - 1, tileY) != nullptr) || IsSolidWall(tileX - 1, tileY))
+        if ((m_actorsInLevel.GetBlockingActor(tileX - 1, tileY) != nullptr) || IsSolidWall(tileX - 1, tileY))
         {
             return false;
         }
@@ -1075,7 +964,7 @@ bool Level::Walk(Actor* const actor)
         return true;
 
     case northwest:
-        if ((GetBlockingActor(tileX - 1, tileY - 1) != nullptr) || IsSolidWall(tileX - 1, tileY - 1))
+        if ((m_actorsInLevel.GetBlockingActor(tileX - 1, tileY - 1) != nullptr) || IsSolidWall(tileX - 1, tileY - 1))
         {
             return false;
         }
@@ -1395,19 +1284,19 @@ void Level::ExplodeWall(const uint16_t x, const uint16_t y, const uint32_t times
     {
         Logging::Instance().FatalError("ExplodeWall(" + std::to_string(x) + "," + std::to_string(y) + ") is outside of bounds (" + std::to_string(m_levelWidth) + "," + std::to_string(m_levelHeight) + ")");
     }
-
-    if (m_blockingActors[(y * m_levelWidth) + x] == nullptr)
+    if (m_actorsInLevel.GetBlockingActor(x, y) == nullptr)
     {
-        m_blockingActors[(y * m_levelWidth) + x] = new Actor(x, y, timestamp, explodingWallActor);
-        m_blockingActors[(y * m_levelWidth) + x]->SetActive(true);
+        std::unique_ptr<Actor> newActor = std::make_unique<Actor>(x, y, timestamp, explodingWallActor);
+        newActor->SetActive(true);
+        m_actorsInLevel.InsertBlockingActor(x, y, std::move(newActor));
     }
 }
 
 void Level::SpawnExplosion(const float x, const float y, const int16_t delay, const uint32_t timestamp, const DecorateActor& decorateActor)
 {
-    Actor* actor = new Actor(x, y, timestamp, decorateActor);
+    std::unique_ptr<Actor> actor = std::make_unique<Actor>(x, y, timestamp, decorateActor);
     actor->SetTemp2(delay);
-    AddNonBlockingActor(actor);
+    m_actorsInLevel.InsertNonBlockingActor(std::move(actor));
 }
 
 void Level::SpawnBigExplosion(const float x, const float y, const uint16_t delay, const uint32_t range, const uint32_t timestamp, const DecorateActor& decorateActor)
@@ -1521,7 +1410,7 @@ void Level::Setup3DScene(
         for (uint16_t x = 1; x < m_levelWidth - 1; x++)
         {
             // Actors
-            Actor* actor = GetBlockingActor(x, y);
+            Actor* actor = m_actorsInLevel.GetBlockingActor(x, y);
             if (actor != nullptr)
             {
                 Picture* actorPicture = egaGraph.GetPicture(actor->GetPictureIndex());
@@ -1536,8 +1425,8 @@ void Level::Setup3DScene(
                         {
                             actor->SetTemp1(IsSolidWall(x - 1, y) && !IsExplosiveWall(x - 1, y) && !IsDoor(x - 1, y) ||
                                 IsSolidWall(x + 1, y) && !IsExplosiveWall(x + 1, y) && !IsDoor(x + 1, y) ||
-                                (GetBlockingActor(x - 1, y) != nullptr && GetBlockingActor(x - 1, y)->GetState() == StateIdArch) ||
-                                (GetBlockingActor(x + 1, y) != nullptr && GetBlockingActor(x + 1, y)->GetState() == StateIdArch)
+                                (m_actorsInLevel.GetBlockingActor(x - 1, y) != nullptr && m_actorsInLevel.GetBlockingActor(x - 1, y)->GetState() == StateIdArch) ||
+                                (m_actorsInLevel.GetBlockingActor(x + 1, y) != nullptr && m_actorsInLevel.GetBlockingActor(x + 1, y)->GetState() == StateIdArch)
                                 ? RenderableSprites::SpriteOrientation::AlongXAxis : RenderableSprites::SpriteOrientation::AlongYAxis);
                             storedOrientation = actor->GetTemp1();
                         }
@@ -1560,10 +1449,10 @@ void Level::Setup3DScene(
         }
     }
 
-    for (uint16_t i = 0; i < m_maxNonBlockingActors; i++)
+    for (uint16_t i = 0; i < m_actorsInLevel.GetMaxNonBlockingActors(); i++)
     {
         // Projectiles
-        Actor* projectile = GetNonBlockingActor(i);
+        Actor* projectile = m_actorsInLevel.GetNonBlockingActor(i);
         if (projectile != nullptr)
         {
             Picture* actorPicture = egaGraph.GetPicture(projectile->GetPictureIndex());
@@ -1633,7 +1522,7 @@ void Level::DrawAutoMap(
                     {
                         // No wall; check for presence of actor
                         uint16_t tileIndex = 0;
-                        const Actor* blockingActor = GetBlockingActor(x, y);
+                        const Actor* blockingActor = m_actorsInLevel.GetBlockingActor(x, y);
                         if (blockingActor != nullptr)
                         {
                             // In the original Catacomb 3-D, an actor is displayed here as 4 hexadecimal numbers,
@@ -1760,7 +1649,7 @@ void Level::SetupAutoMapIso(
         for (uint16_t x = 1; x < m_levelWidth - 1; x++)
         {
             // Actors
-            Actor* actor = GetBlockingActor(x, y);
+            Actor* actor = m_actorsInLevel.GetBlockingActor(x, y);
             if (actor != nullptr && (actor->IsActive() || cheat))
             {
                 const Picture* actorPicture = egaGraph.GetPicture(actor->GetPictureIndex());
@@ -1775,8 +1664,8 @@ void Level::SetupAutoMapIso(
                         {
                             actor->SetTemp1(IsSolidWall(x - 1, y) && !IsExplosiveWall(x - 1, y) && !IsDoor(x - 1, y) ||
                                 IsSolidWall(x + 1, y) && !IsExplosiveWall(x + 1, y) && !IsDoor(x + 1, y) ||
-                                (GetBlockingActor(x - 1, y) != nullptr && GetBlockingActor(x - 1, y)->GetState() == StateIdArch) ||
-                                (GetBlockingActor(x + 1, y) != nullptr && GetBlockingActor(x + 1, y)->GetState() == StateIdArch)
+                                (m_actorsInLevel.GetBlockingActor(x - 1, y) != nullptr && m_actorsInLevel.GetBlockingActor(x - 1, y)->GetState() == StateIdArch) ||
+                                (m_actorsInLevel.GetBlockingActor(x + 1, y) != nullptr && m_actorsInLevel.GetBlockingActor(x + 1, y)->GetState() == StateIdArch)
                                 ? RenderableSprites::SpriteOrientation::AlongXAxis : RenderableSprites::SpriteOrientation::AlongYAxis);
                             storedOrientation = actor->GetTemp1();
                         }
@@ -1789,10 +1678,10 @@ void Level::SetupAutoMapIso(
         }
     }
 
-    for (uint16_t i = 0; i < m_maxNonBlockingActors; i++)
+    for (uint16_t i = 0; i < m_actorsInLevel.GetMaxNonBlockingActors(); i++)
     {
         // Projectiles
-        const Actor* projectile = GetNonBlockingActor(i);
+        const Actor* projectile = m_actorsInLevel.GetNonBlockingActor(i);
         if (projectile != nullptr)
         {
             const Picture* actorPicture = egaGraph.GetPicture(projectile->GetPictureIndex());
@@ -1988,7 +1877,7 @@ void Level::SetupAutoMapTopDown(
         for (uint16_t x = 1; x < m_levelWidth - 1; x++)
         {
             // Actors
-            const Actor* actor = GetBlockingActor(x, y);
+            const Actor* actor = m_actorsInLevel.GetBlockingActor(x, y);
             if (actor != nullptr && (actor->IsActive() || cheat))
             {
                 if (actor->GetX() > actorMinX &&
@@ -2023,10 +1912,10 @@ void Level::SetupAutoMapTopDown(
     }
 
     const int16_t halfTileWidth = tileWidth / 2;
-    for (uint16_t i = 0; i < m_maxNonBlockingActors; i++)
+    for (uint16_t i = 0; i < m_actorsInLevel.GetMaxNonBlockingActors(); i++)
     {
         // Projectiles
-        const Actor* projectile = GetNonBlockingActor(i);
+        const Actor* projectile = m_actorsInLevel.GetNonBlockingActor(i);
         if (projectile != nullptr)
         {
             if (projectile->GetX() > actorMinX &&
@@ -2236,27 +2125,6 @@ uint16_t Level::GetLightWallPictureIndex(const uint16_t tileIndex, const uint32_
     }
 }
 
-void Level::RemoveActor(Actor* actor)
-{
-    for (uint16_t i = 0; i < m_maxNonBlockingActors; i++)
-    {
-        if (m_nonBlockingActors[i] == actor)
-        {
-            delete m_nonBlockingActors[i];
-            m_nonBlockingActors[i] = nullptr;
-        }
-    }
-
-    for (uint16_t i = 0; i < m_levelWidth * m_levelHeight; i++)
-    {
-        if (m_blockingActors[i] == actor)
-        {
-            delete m_blockingActors[i];
-            m_blockingActors[i] = nullptr;
-        }
-    }
-}
-
 egaColor Level::GetWallCapMainColor() const
 {
     const egaColor groundColor = GetGroundColor();
@@ -2369,4 +2237,14 @@ bool Level::IsPointVisible(
     const float xp = xv1 * yv2 - yv1 * xv2; // Cross product
 
     return xp > 0;
+}
+
+ActorsInLevel& Level::GetActorsInLevel()
+{
+    return m_actorsInLevel;
+}
+
+const ActorsInLevel& Level::GetActorsInLevelImmutable() const
+{
+    return m_actorsInLevel;
 }

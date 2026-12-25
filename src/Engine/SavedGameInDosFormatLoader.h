@@ -22,6 +22,7 @@
 class SavedGameInDosFormat;
 class ISavedGameConverter;
 class Actor;
+class ActorsInLevel;
 struct DecorateActor;
 
 class SavedGameInDosFormatLoader
@@ -35,8 +36,7 @@ public:
 
     Actor* LoadPlayerActor() const;
     void LoadActors(
-        Actor** blockingActors,
-        Actor** nonBlockingActors,
+        ActorsInLevel& actorsInLevel,
         const uint16_t levelWidth,
         const uint16_t levelHeight);
     uint32_t GetPlayerState32() const;
