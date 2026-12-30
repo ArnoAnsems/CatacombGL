@@ -122,7 +122,6 @@ EngineCore::EngineCore(IGame& game, const ISystem& system, PlayerInput& keyboard
     const fs::path savedGamesPath = m_system.GetSavedGamesPath() / m_game.GetSavedGamesPath();
     m_system.GetSavedGameNamesFromFolder(savedGamesPath, m_savedGames);
 
-#ifdef SAVEDGAMESINDOSFORMAT
     if (m_game.IsCatacomb3D())
     {
         // Retrieve Catacomb 3-D saved DOS games
@@ -178,7 +177,7 @@ EngineCore::EngineCore(IGame& game, const ISystem& system, PlayerInput& keyboard
             }
         }
     }
-#endif
+
     m_menu = game.CreateMenu(configurationSettings, keyboardInput, m_savedGames, m_savedGamesInDosFormat);
 
     // Pre-load game data from disk

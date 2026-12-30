@@ -481,11 +481,13 @@ void GameCatacomb3D::DrawStatusBar(const int16_t health, const std::string& loca
         }
     }
 
+    int16_t scrollCount = 0;
     for (int8_t i = 0; i < 8; i++)
     {
         if (playerInventory.GetScroll(i))
         {
-            tiles.Add(192 + (i * 8), 175, (uint16_t)(RenderableTiles::TileIdFirstScroll + i));
+            tiles.Add(192 + (scrollCount * 8), 175, (uint16_t)(RenderableTiles::TileIdFirstScroll + i));
+            scrollCount++;
         }
     }
 
