@@ -58,7 +58,7 @@ void Console::Draw(IRenderer& renderer)
         const std::string& logMessage = Logging::Instance().GetAllLogMessages().at(i);
         renderableText.LeftAlignedTruncated(logMessage, EgaBrightWhite, 8, 10 + (10 * (i + offset)), 620);
     }
-    renderableText.LeftAlignedTruncated(m_label, EgaLightGray, 480, (numberOfLinesShown * 10) + 10, 170);
+    renderableText.LeftAlignedTruncated(m_label, EgaLightGray, 520, (numberOfLinesShown * 10) + 10, 170);
     renderer.RenderText(renderableText);
     renderer.Unprepare2DRendering();
 }

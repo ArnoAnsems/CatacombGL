@@ -2,8 +2,8 @@
 Changelog
 ---------
 
-* Post-release:
-  * Added support for Catacomb 3-D version 1.00, as included in the 2024 physical Big Box releases from Romero Games.
+* Version 1.0.0 (2026-12-31) New in this release:
+  * Added support for Catacomb 3-D version 1.00, as included in the 2024 physical big box releases from Romero Games.
   * Added support for Catacomb Abyss version 1.12, an early shareware version with limited functionality.
   * Added backwards compatibility with saved games from the original DOS versions. These saved games appear with the postfix "[DOS]" in the Load Game menu.
   * Added support for game controllers.
@@ -15,16 +15,16 @@ Changelog
   * Upgraded from SDL2 to SDL3.
   * Upgraded audio backend to ReflectionHLE version 0.66.0.
   * Fix: corrected references to ReflectionHLE and NukedOPL3. Fix provided by NY00123.
-  * Fix: allow picking up multiple chests simultaneously. Reported by WhiteMagicRaven.
+  * Fix: prevent stuttering when the monitor refresh rate is above 100 Hz. Reported by 7HEPOW.
+  * Fix: prevent black rendering artifacts when rounding a corner. The artefact was the result of calculating wall visibility based on the players position from the previous frame.
+  * Fix: build for GCC15. Fix provided by carlo-bramini.
   * Fix: increase radius of bonus items.
-  * Fix: reduce fire rate of the bolt in the Catacomb Adventure series.
   * Fix: set initial health in Catacomb 3-D to 64.
   * Fix: do not play a sound when sliding along walls in Catacomb 3-D. Only play a sound when sticky walls are enabled.
   * Fix: show collected scrolls in Catacomb 3-D on statusbar without gaps.
-  * Fix: prevent stuttering when the monitor refresh rate is above 100 Hz. Reported by 7HEPOW.
-  * Fix: prevent black rendering artifacts when rounding a corner. The artefact was the result of calculating wall visibility based on the players position from the previous frame.
   * Fix: ignore pressed buttons when entering a level.
-  * Fix: build for GCC15. Fix provided by carlo-bramini.
+  * Fix: allow picking up multiple chests simultaneously. Reported by WhiteMagicRaven.
+  * Fix: reduce fire rate of the bolt in the Catacomb Adventure series.
   * Fix: do not show hidden monsters on the radar.
   * Fix: mages in Catacomb Abyss should be a bright red dot on the radar.
   * Fix: doors should not be usable when time is frozen.

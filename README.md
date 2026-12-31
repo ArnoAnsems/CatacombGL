@@ -5,17 +5,15 @@ Main features:
 * Runs native on Windows 7/8/10/11 and Linux. 
 * Hardware accelerated 3D rendering via OpenGL, supporting widescreen resolutions, a customizable field of view and an uncapped frame rate. 
 * Player, projectile and monster movement with floating point precision.
-* Configurable mouse and keyboard controls.
+* Configurable controls for mouse, keyboard and game controller.
 * Supports all four Catacomb 3D games as included in the Catacombs Pack from GOG.com.
-* Supports The Catacomb Abyss version 1.13 (shareware).
-
-Current limitations as of version 0.5.7: 
-* No support for game controllers. 
-* No backwards compatibility with saved games from the original DOS game. 
+* Supports Catacomb 3-D as included in the 2024 physical big box release from Romero Games.
+* Supports The Catacomb Abyss version 1.12 and 1.13 (shareware).
+* Backwards compatible with saved games from the original DOS games.
 
 # How to install
-CatacombGL does not run standalone, but requires the original game data (levels, pictures, sounds, etc) to be present on the system. The Catacomb Abyss game data can be obtained legitimately and free-of-charge by downloading the 1.13 shareware version. Various websites offer the shareware version for download, see for example https://archive.org/details/TheCatacombAbyss. Alternatively, the game data can also be obtained by buying the Catacombs Pack from gog.com, see https://www.gog.com/game/catacombs_pack. The differences between the shareware and commercial versions are purely cosmetic. The Catacombs Pack is required in order to run Catacomb 3D (The Descent), The Catacomb Armageddon or The Catacomb Apocalypse.
-The CatacombGL.exe (Windows) or CatacombGL.a (Linux) can be run from any location. When started, a selection screen with an overview of all the supported games is shown. In case the Catacombs Pack was installed via the GOG installer (Windows), the game data will be auto-detected. Otherwise, it is possible to manually browse to the folder which contains either the Catacombs Pack or the shareware version.
+CatacombGL does not run standalone, but requires the original game data (levels, pictures, sounds, etc) to be present on the system. The Catacomb Abyss game data can be obtained legitimately and free-of-charge by downloading the shareware version. Various websites offer the shareware version for download, see for example https://archive.org/details/TheCatacombAbyss. Alternatively, the game data can also be obtained by buying the Catacombs Pack from gog.com, see https://www.gog.com/game/catacombs_pack. The differences between the shareware and commercial versions are purely cosmetic. The Catacomb 3-D game data can also be obtained by copying it from the USB stick that is shipped with the 2024 physical big box release from Romero Games.
+The CatacombGL.exe (Windows) or CatacombGL.a (Linux) can be run from any location. When started, a selection screen with an overview of all the supported games is shown. In case the Catacombs Pack was installed via the GOG installer (Windows), the game data will be auto-detected. Otherwise, it is possible to manually browse to the folder which contains the game data.
 
 # How to build on Linux
 With the following steps, CatacombGL was built on Ubuntu 26.04 LTS:
@@ -52,10 +50,12 @@ The keyboard and mouse controls for moving, shooting, etc. can be customized via
 * Tilde (~) - show log
 
 # Command line parameters
-* --descent Skips the game selection screen and starts Catacomb 3-D THe Descent.
+* --cat3d_100 Skips the game selection screen and starts the Catacomb 3-D big box version.
+* --descent Skips the game selection screen and starts Catacomb 3-D The Descent.
 * --abyss Skips the game selection screen and starts Catacomb Abyss (registered version).
 * --armageddon Skips the game selection screen and starts Catacomb Armageddon.
 * --apocalypse Skips the game selection screen and starts Catacomb Apocalypse.
+* --abyss_sw12 Skips the game selection screen and starts Catacomb Abyss shareware v1.12
 * --abyss_sw13 Skips the game selection screen and starts Catacomb Abyss shareware v1.13
 * --ini <filename> Loads the ini file from the specified location.
 * --log <filename> Stores the log file into the specified location.
@@ -80,7 +80,7 @@ CatacombGL would not have been possible without reusing code that was generously
 
 # Tools
 The following software tools have proven to be very helpful in the development of CatacombGL.
-* Microsoft Visual Studio 2019 (https://visualstudio.microsoft.com/downloads/)
+* Microsoft Visual Studio 2026 (https://visualstudio.microsoft.com/downloads/)
 * Wolf3D Data Compiler, by Adam Biser (http://winwolf3d.dugtrio17.com).
 * Dr. Memory, Memory Debugger for Windows, Linux, and Mac (https://drmemory.org/)
 

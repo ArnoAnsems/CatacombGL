@@ -44,10 +44,9 @@
 
 namespace fs = std::filesystem;
 
-constexpr uint8_t versionMajor = 0;
-constexpr uint8_t versionMinor = 5;
-constexpr uint8_t versionLevel = 7;
-const std::string versionPhase = "Beta";
+constexpr uint8_t versionMajor = 1;
+constexpr uint8_t versionMinor = 0;
+constexpr uint8_t versionLevel = 0;
 
 constexpr uint8_t VictoryStatePlayGetBolt = 0;
 constexpr uint8_t VictoryStatePlayingGetBolt = 1;
@@ -196,8 +195,7 @@ const std::string EngineCore::GetVersionInfo()
 {
     return std::to_string(versionMajor) + "." +
         std::to_string(versionMinor) + "." +
-        std::to_string(versionLevel) + " " +
-        versionPhase;
+        std::to_string(versionLevel);
 }
 
 void EngineCore::LoadLevel(const uint8_t mapIndex)
